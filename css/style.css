@@ -1,0 +1,321 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=Playfair+Display:wght@400;500;600&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 50% 10%, #56336e 0%, transparent 45%),
+        linear-gradient(145deg, #100b20, #211333 55%, #100b20);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+}
+
+.stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.star {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: #fff;
+    border-radius: 50%;
+    opacity: .5;
+    animation: twinkle 3s infinite ease-in-out;
+}
+
+@keyframes twinkle {
+    0%, 100% { opacity: .2; transform: scale(.7); }
+    50% { opacity: 1; transform: scale(1.5); }
+}
+
+.experience {
+    position: relative;
+    width: min(100%, 900px);
+    height: 100vh;
+    min-height: 560px;
+    margin: auto;
+    padding: 28px 30px;
+    display: flex;
+    flex-direction: column;
+    z-index: 1;
+}
+
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    color: #cdb8df;
+    font-size: 10px;
+    letter-spacing: 3px;
+}
+
+.progress-container {
+    height: 2px;
+    background: #ffffff20;
+    margin-top: 20px;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress {
+    width: 0;
+    height: 100%;
+    background: linear-gradient(90deg, #d9a9f7, #fff);
+    transition: width .1s linear;
+}
+
+.slides {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    text-align: center;
+}
+
+.slide {
+    position: absolute;
+    width: 100%;
+    max-width: 680px;
+    padding: 20px;
+    opacity: 0;
+    transform: translateY(25px) scale(.97);
+    pointer-events: none;
+    transition: opacity .8s ease, transform .8s ease;
+}
+
+.slide.active {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+}
+
+.eyebrow {
+    color: #d9b5ed;
+    font-size: 12px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin: 25px 0;
+}
+
+h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 7vw, 68px);
+    line-height: 1.18;
+    font-weight: 400;
+}
+
+h1 span {
+    color: #e4b9f7;
+    font-style: italic;
+}
+
+.description {
+    max-width: 490px;
+    margin: 25px auto 0;
+    color: #d2c8dc;
+    font-size: 15px;
+    line-height: 1.9;
+    font-weight: 300;
+}
+
+.moon {
+    color: #f3d9ff;
+    font-size: 90px;
+    text-shadow: 0 0 40px #dca6ff;
+    animation: float 4s ease-in-out infinite;
+}
+
+.illustration {
+    font-size: 85px;
+    animation: float 4s ease-in-out infinite;
+    text-shadow: 0 0 35px #e7b5ff;
+}
+
+.heart {
+    font-size: 115px;
+    color: #f2b7d8;
+    text-shadow: 0 0 40px #d95eae;
+    animation: heartbeat 2s infinite;
+}
+
+@keyframes float {
+    50% { transform: translateY(-15px); }
+}
+
+@keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.13); }
+}
+
+.letter {
+    width: 145px;
+    height: 100px;
+    margin: auto;
+    border: 1px solid #e6c1f4;
+    background: linear-gradient(135deg, #63416f, #382344);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 0 35px #d7a5f344;
+    animation: float 4s infinite ease-in-out;
+}
+
+.letter span {
+    font-size: 9px;
+    letter-spacing: 3px;
+}
+
+.letter-icon {
+    font-size: 35px;
+}
+
+.year {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(70px, 15vw, 130px);
+    font-weight: 600;
+    letter-spacing: 8px;
+    color: #edc8ff;
+    text-shadow: 0 0 50px #c98bea;
+    animation: glow 3s infinite alternate;
+}
+
+@keyframes glow {
+    to { text-shadow: 0 0 80px #dca5ff; }
+}
+
+.signature {
+    margin-top: 35px;
+    color: #f1c9fa;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 19px;
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 22px;
+}
+
+.controls button {
+    width: 43px;
+    height: 43px;
+    border: 1px solid #ffffff45;
+    background: #ffffff0c;
+    color: white;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    transition: .3s;
+}
+
+.controls button:hover {
+    background: #ffffff25;
+    transform: scale(1.1);
+}
+
+#playBtn {
+    background: #e4b9f722;
+    border-color: #e4b9f7;
+}
+
+.dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 20px;
+    background: #ffffff40;
+    border: none;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.dot.active {
+    width: 24px;
+    background: #e8c1f8;
+}
+
+.footer {
+    margin-top: 22px;
+    text-align: center;
+    color: #a994b7;
+    font-size: 9px;
+    letter-spacing: 3px;
+}
+
+.fireworks {
+    position: absolute;
+    inset: -100px 0;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.particle {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    background: #f5caff;
+    border-radius: 50%;
+    animation: explode 1.8s ease-out forwards;
+    box-shadow: 0 0 10px #f5caff;
+}
+
+@keyframes explode {
+    from {
+        opacity: 1;
+        transform: translate(0, 0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translate(var(--x), var(--y)) scale(0);
+    }
+}
+
+@media (max-width: 600px) {
+    .experience {
+        padding: 22px 15px;
+        min-height: 500px;
+    }
+
+    .description {
+        font-size: 13px;
+        max-width: 330px;
+    }
+
+    .eyebrow {
+        font-size: 10px;
+        letter-spacing: 2px;
+    }
+
+    .footer {
+        font-size: 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
