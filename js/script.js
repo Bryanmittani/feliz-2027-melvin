@@ -478,6 +478,548 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (differenceX < 0) {
                 nextSlide();
+/* ==========================================
+   CONFIGURACIÓN GENERAL
+========================================== */
+
+const slides = document.querySelectorAll(".slide");
+
+const welcomeScreen = document.getElementById("welcomeScreen");
+const experience = document.getElementById("experience");
+
+const startButton = document.getElementById("startButton");
+const prevButton = document.getElementById("prevButton");
+const nextButton = document.getElementById("nextButton");
+const restartButton = document.getElementById("restartButton");
+
+const musicButton = document.getElementById("musicButton");
+const backgroundMusic = document.getElementById("backgroundMusic");
+
+const progressFill = document.getElementById("progressFill");
+const slideCounter = document.getElementById("slideCounter");
+const navigationDots = document.getElementById("navigationDots");
+
+const photoGallery = document.getElementById("photoGallery");
+const starsContainer = document.getElementById("stars");
+
+const fireworksContainer = document.getElementById("fireworks");
+const backgroundEffects = document.getElementById("backgroundEffects");
+
+let currentSlide = 0;
+let autoplayInterval = null;
+let fireworksInterval = null;
+let musicEnabled = false;
+let started = false;
+
+const totalSlides = slides.length;
+
+const AUTOPLAY_TIME = 9000;
+
+const photos = [
+    "assets/fotos/foto1.jpg",
+    "assets/fotos/foto2.jpg"
+];
+
+
+/* ==========================================
+   INICIALIZACIÓN
+========================================== */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    createStars();
+    createNavigationDots();
+    distributePhotos();
+    createAmbientParticles();
+
+    updateInterface();
+
+});
+
+
+/* ==========================================
+   INICIAR EXPERIENCIA
+========================================== */
+
+startButton.addEventListener("click", async () => {
+
+    if (started) return;
+
+    started = true;
+
+    welcomeScreen.classList.add("hidden");
+    experience.classList.add("visible");
+
+    currentSlide = 0;
+
+    updateInterface();
+
+    try {
+
+        await backgroundMusic.play();
+
+        musicEnabled = true;
+        musicButton.classList.remove("muted");
+
+    } catch (error) {
+
+        musicEnabled = false;
+        musicButton.classList.add("muted");
+
+    }
+
+    startAutoplay();
+
+});
+
+
+/* ==========================================
+   NAVEGACIÓN
+========================================== */
+
+function showSlide(index) {
+
+    if (index < 0) {
+        index = totalSlides - 1;
+    }
+
+    if (index >= totalSlides) {
+        index = 0;
+    }
+
+    currentSlide = index;
+
+    slides.forEach((slide, i) => {
+
+        slide.classList.toggle("active", i === currentSlide);
+
+    });
+
+    updateInterface();
+
+    restartAutoplay();
+
+    if (currentSlide === totalSlides - 1) {
+
+        startFireworks();
+
+    } else {
+
+        stopFireworks();
+
+    }
+
+}
+
+
+function nextSlide() {
+
+    if (currentSlide < totalSlides - 1) {
+
+        showSlide(currentSlide + 1);
+
+    } else {
+
+        showSlide(0);
+
+    }
+
+}
+
+
+function previousSlide() {
+
+    showSlide(currentSlide - 1);
+
+}
+
+
+nextButton.addEventListener("click", nextSlide);
+
+prevButton.addEventListener("click", previousSlide);
+
+
+/* ==========================================
+   ACTUALIZAR INTERFAZ
+========================================== */
+
+function updateInterface() {
+
+    progressFill.style.width =
+        ((currentSlide + 1) / totalSlides) * 100 + "%";
+
+    slideCounter.textContent =
+        String(currentSlide + 1).padStart(2, "0") +
+        " / " +
+        String(totalSlides).padStart(2, "0");
+
+    document.querySelectorAll(".dot").forEach((dot, index) => {
+
+        dot.classList.toggle("active", index === currentSlide);
+
+    });
+
+}
+
+
+/* ==========================================
+   INDICADORES DE NAVEGACIÓN
+========================================== */
+
+function createNavigationDots() {
+
+    navigationDots.innerHTML = "";
+
+    slides.forEach((slide, index) => {
+
+        const dot = document.createElement("button");
+
+        dot.className = "dot";
+
+        dot.setAttribute("aria-label", "Ir a escena " + (index + 1));
+
+        dot.addEventListener("click", () => {
+
+            showSlide(index);
+
+        });
+
+        navigationDots.appendChild(dot);
+
+    });
+
+}
+
+
+/* ==========================================
+   AUTOPLAY
+========================================== */
+
+function startAutoplay() {
+
+    clearInterval(autoplayInterval);
+
+    autoplayInterval = setInterval(() => {
+
+        if (currentSlide < totalSlides - 1) {
+
+            nextSlide();
+
+        } else {
+
+            clearInterval(autoplayInterval);
+
+        }
+
+    }, AUTOPLAY_TIME);
+
+}
+
+
+function restartAutoplay() {
+
+    if (!started) return;
+
+    clearInterval(autoplayInterval);
+
+    if (currentSlide < totalSlides - 1) {
+
+        startAutoplay();
+
+    }
+
+}
+
+
+/* ==========================================
+   REINICIAR EXPERIENCIA
+========================================== */
+
+restartButton.addEventListener("click", () => {
+
+    stopFireworks();
+
+    currentSlide = 0;
+
+    showSlide(0);
+
+    startAutoplay();
+
+});
+
+
+/* ==========================================
+   CONTROL DE MÚSICA
+========================================== */
+
+musicButton.addEventListener("click", async () => {
+
+    if (musicEnabled) {
+
+        backgroundMusic.pause();
+
+        musicEnabled = false;
+
+        musicButton.classList.add("muted");
+
+    } else {
+
+        try {
+
+            await backgroundMusic.play();
+
+            musicEnabled = true;
+
+            musicButton.classList.remove("muted");
+
+        } catch (error) {
+
+            console.log("No se pudo reproducir la música.", error);
+
+        }
+
+    }
+
+});
+
+
+/* ==========================================
+   DISTRIBUIR FOTOGRAFÍAS
+========================================== */
+
+function distributePhotos() {
+
+    photoGallery.innerHTML = "";
+
+    const shuffledPhotos = [...photos].sort(() => Math.random() - 0.5);
+
+    shuffledPhotos.forEach((photo, index) => {
+
+        const card = document.createElement("div");
+
+        card.className = "photo-card";
+
+        const image = document.createElement("img");
+
+        image.src = photo;
+
+        image.alt = "Recuerdo especial " + (index + 1);
+
+        image.loading = "lazy";
+
+        image.onerror = () => {
+
+            image.remove();
+
+            const errorMessage = document.createElement("div");
+
+            errorMessage.className = "photo-error";
+
+            errorMessage.textContent = "No se pudo cargar la fotografía";
+
+            card.appendChild(errorMessage);
+
+        };
+
+        card.appendChild(image);
+
+        photoGallery.appendChild(card);
+
+    });
+
+}
+
+
+/* ==========================================
+   ESTRELLAS
+========================================== */
+
+function createStars() {
+
+    starsContainer.innerHTML = "";
+
+    for (let i = 0; i < 65; i++) {
+
+        const star = document.createElement("span");
+
+        star.className = "star";
+
+        star.style.left = Math.random() * 100 + "%";
+
+        star.style.top = Math.random() * 100 + "%";
+
+        star.style.animationDelay = Math.random() * 4 + "s";
+
+        star.style.animationDuration =
+            (2 + Math.random() * 4) + "s";
+
+        starsContainer.appendChild(star);
+
+    }
+
+}
+
+
+/* ==========================================
+   PARTÍCULAS AMBIENTALES
+========================================== */
+
+function createAmbientParticles() {
+
+    const symbols = ["✦", "♡", "✧", "·"];
+
+    setInterval(() => {
+
+        if (document.hidden) return;
+
+        const particle = document.createElement("span");
+
+        particle.className = "particle";
+
+        particle.textContent =
+            symbols[Math.floor(Math.random() * symbols.length)];
+
+        particle.style.left = Math.random() * 100 + "vw";
+
+        particle.style.bottom = "-25px";
+
+        particle.style.fontSize =
+            (10 + Math.random() * 15) + "px";
+
+        const duration = 7 + Math.random() * 7;
+
+        particle.style.animationDuration = duration + "s";
+
+        backgroundEffects.appendChild(particle);
+
+        setTimeout(() => {
+
+            particle.remove();
+
+        }, duration * 1000);
+
+    }, 650);
+
+}
+
+
+/* ==========================================
+   FUEGOS ARTIFICIALES
+========================================== */
+
+function createFirework() {
+
+    const firework = document.createElement("span");
+
+    firework.className = "firework";
+
+    firework.style.left = (10 + Math.random() * 80) + "%";
+
+    firework.style.top = (15 + Math.random() * 65) + "%";
+
+    fireworksContainer.appendChild(firework);
+
+    setTimeout(() => {
+
+        firework.remove();
+
+    }, 2000);
+
+}
+
+
+function startFireworks() {
+
+    stopFireworks();
+
+    for (let i = 0; i < 5; i++) {
+
+        setTimeout(createFirework, i * 350);
+
+    }
+
+    fireworksInterval = setInterval(() => {
+
+        createFirework();
+
+    }, 850);
+
+}
+
+
+function stopFireworks() {
+
+    clearInterval(fireworksInterval);
+
+    fireworksContainer.innerHTML = "";
+
+}
+
+
+/* ==========================================
+   NAVEGACIÓN CON TECLADO
+========================================== */
+
+document.addEventListener("keydown", (event) => {
+
+    if (!started) return;
+
+    if (event.key === "ArrowRight") {
+
+        nextSlide();
+
+    }
+
+    if (event.key === "ArrowLeft") {
+
+        previousSlide();
+
+    }
+
+});
+
+
+/* ==========================================
+   DESLIZAMIENTO EN CELULARES
+========================================== */
+
+let touchStartX = 0;
+let touchEndX = 0;
+
+experience.addEventListener("touchstart", (event) => {
+
+    touchStartX = event.changedTouches[0].screenX;
+
+}, { passive: true });
+
+
+experience.addEventListener("touchend", (event) => {
+
+    touchEndX = event.changedTouches[0].screenX;
+
+    handleSwipe();
+
+}, { passive: true });
+
+
+function handleSwipe() {
+
+    const difference = touchStartX - touchEndX;
+
+    if (Math.abs(difference) < 55) return;
+
+    if (difference > 0) {
+
+        nextSlide();
+
+    } else {
+
+        previousSlide();
+
+    }
+
+}
+
             } else {
                 previousSlide();
             }
