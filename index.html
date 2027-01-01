@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -15,11 +16,13 @@
 </head>
 <body>
 
+    <div class="ambient-effects" id="ambientEffects"></div>
     <div class="stars" id="stars"></div>
 
     <!-- PANTALLA INICIAL -->
     <section class="welcome-screen" id="welcomeScreen">
         <div class="welcome-content">
+
             <p class="eyebrow">UNA PEQUEÑA SORPRESA</p>
 
             <h1>Hay algo especial<br>para ti...</h1>
@@ -29,8 +32,9 @@
                 quisiera entregarte algo.
             </p>
 
-            <!-- Ramo de flores animado -->
+            <!-- RAMO DE FLORES -->
             <div class="bouquet" aria-label="Ramo de flores ilustrado">
+
                 <div class="flower flower-one">
                     <span></span><span></span><span></span><span></span>
                     <span></span><span></span><span></span><span></span>
@@ -66,7 +70,7 @@
 
             <button class="start-button" id="startButton">
                 <span>Recibir flores</span>
-                <span aria-hidden="true">♡</span>
+                <span>♡</span>
             </button>
 
             <p class="small-note">Hecho con cariño para ti</p>
@@ -151,7 +155,7 @@
             <div class="fireworks" id="fireworks"></div>
         </section>
 
-        <!-- CONTROLES -->
+        <!-- NAVEGACIÓN -->
         <div class="navigation">
             <button id="prevButton" class="nav-button" aria-label="Escena anterior">‹</button>
 
@@ -165,13 +169,14 @@
             <button id="nextButton" class="nav-button" aria-label="Siguiente escena">›</button>
         </div>
 
-        <button class="music-button" id="musicButton" aria-label="Activar o pausar música">
+        <button class="music-button" id="musicButton">
             ♫ <span id="musicLabel">Música</span>
         </button>
 
         <button class="restart-button" id="restartButton">
             Volver al inicio ↺
         </button>
+
     </main>
 
     <audio id="backgroundMusic" loop preload="auto">
