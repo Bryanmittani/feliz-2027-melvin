@@ -1,5 +1,6 @@
 
 document.addEventListener("DOMContentLoaded", () => {
+
     const welcomeScreen = document.getElementById("welcomeScreen");
     const presentation = document.getElementById("presentation");
     const startButton = document.getElementById("startButton");
@@ -12,6 +13,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const progressFill = document.getElementById("progressFill");
     const slideCounter = document.getElementById("slideCounter");
     const starsContainer = document.getElementById("stars");
+    const ambientEffects = document.getElementById("ambientEffects");
+    const fireworks = document.getElementById("fireworks");
 
     const slides = Array.from(document.querySelectorAll(".slide"));
 
@@ -20,11 +23,17 @@ document.addEventListener("DOMContentLoaded", () => {
     let musicPlaying = false;
     let autoPlayTimer = null;
     let fireworksTimer = null;
+    let particleTimer = null;
+    let petalTimer = null;
 
     const AUTO_PLAY_DELAY = 9000;
 
+    const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
     // =====================================
-    // FOTOGRAFÍAS: SOLO SE NECESITAN DOS
+    // FOTOGRAFÍAS
     // =====================================
 
     const photos = [
@@ -55,10 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
         galleries.forEach(gallery => {
             gallery.innerHTML = "";
 
-            // Cada escena recibe las dos fotos en orden aleatorio.
-            const randomPhotos = shuffleArray(photos);
-
-            randomPhotos.forEach(photo => {
+            shuffleArray(photos).forEach(photo => {
                 const card = document.createElement("div");
                 card.className = "photo-card";
 
@@ -93,7 +99,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // =====================================
-    // ESTRELLAS DEL FONDO
+    // ESTRELLAS
     // =====================================
 
     function createStars() {
@@ -103,14 +109,94 @@ document.addEventListener("DOMContentLoaded", () => {
 
         for (let i = 0; i < 65; i++) {
             const star = document.createElement("span");
-            star.className = "star";
 
+            star.className = "star";
             star.style.left = Math.random() * 100 + "%";
             star.style.top = Math.random() * 100 + "%";
             star.style.animationDelay = Math.random() * 4 + "s";
             star.style.animationDuration = (2 + Math.random() * 4) + "s";
 
             starsContainer.appendChild(star);
+        }
+    }
+
+    // =====================================
+    // BRILLOS Y PARTÍCULAS LATERALES
+    // =====================================
+
+    function createAmbientGlows() {
+        if (!ambientEffects) return;
+
+        for (let i = 0; i < 2; i++) {
+            const glow = document.createElement("div");
+            glow.className = "ambient-glow";
+            ambientEffects.appendChild(glow);
+        }
+    }
+
+    function createSideParticle() {
+        if (!ambientEffects || !started || reducedMotion) return;
+
+        const particle = document.createElement("span");
+
+        const colors = ["#f5d6a0", "#f2b8df", "#ffffff", "#cda4f4"];
+
+        particle.className = "side-particle";
+        particle.style.setProperty("--left", Math.random() * 100 + "%");
+        particle.style.setProperty("--size", (2 + Math.random() * 4) + "px");
+        particle.style.setProperty("--duration", (7 + Math.random() * 6) + "s");
+        particle.style.setProperty("--drift", (Math.random() * 130 - 65) + "px");
+        particle.style.setProperty(
+            "--particle-color",
+            colors[Math.floor(Math.random() * colors.length)]
+        );
+
+        ambientEffects.appendChild(particle);
+
+        setTimeout(() => particle.remove(), 14000);
+    }
+
+    // =====================================
+    // PÉTALOS FLOTANTES
+    // =====================================
+
+    function createPetal() {
+        if (!ambientEffects || !started || reducedMotion) return;
+
+        const petal = document.createElement("span");
+
+        petal.className = "petal";
+        petal.style.setProperty("--left", Math.random() * 100 + "%");
+        petal.style.setProperty("--duration", (9 + Math.random() * 7) + "s");
+        petal.style.setProperty("--drift", (Math.random() * 150 - 75) + "px");
+
+        ambientEffects.appendChild(petal);
+
+        setTimeout(() => petal.remove(), 17000);
+    }
+
+    function startAmbientEffects() {
+        if (reducedMotion) return;
+
+        stopAmbientEffects();
+
+        createSideParticle();
+        createPetal();
+
+        particleTimer = setInterval(createSideParticle, 850);
+        petalTimer = setInterval(createPetal, 2600);
+    }
+
+    function stopAmbientEffects() {
+        if (particleTimer) clearInterval(particleTimer);
+        if (petalTimer) clearInterval(petalTimer);
+
+        particleTimer = null;
+        petalTimer = null;
+
+        if (ambientEffects) {
+            ambientEffects.querySelectorAll(".side-particle, .petal")
+                .forEach(element => element.remove());
         }
     }
 
@@ -122,12 +208,12 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             await backgroundMusic.play();
             musicPlaying = true;
-            updateMusicButton();
         } catch (error) {
             musicPlaying = false;
-            updateMusicButton();
             console.warn("No se pudo reproducir la música:", error);
         }
+
+        updateMusicButton();
     }
 
     function pauseMusic() {
@@ -139,9 +225,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function updateMusicButton() {
         if (!musicButton || !musicLabel) return;
 
-        musicButton.innerHTML = musicPlaying
-            ? '♫ <span id="musicLabel">Pausar</span>'
-            : '♫ <span id="musicLabel">Música</span>';
+        musicLabel.textContent = musicPlaying ? "Pausar" : "Música";
     }
 
     musicButton.addEventListener("click", async () => {
@@ -162,9 +246,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         slideCounter.textContent =
             `${currentSlide + 1} / ${slides.length}`;
-
-        prevButton.disabled = false;
-        nextButton.disabled = false;
     }
 
     function stopAutoPlay() {
@@ -231,24 +312,27 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // =====================================
-    // COMENZAR LA SORPRESA
+    // COMENZAR LA EXPERIENCIA
     // =====================================
 
     startButton.addEventListener("click", async () => {
         if (started) return;
 
         started = true;
-
         startButton.disabled = true;
+
         welcomeScreen.classList.add("leaving");
 
         await playMusic();
+
+        startAmbientEffects();
 
         setTimeout(() => {
             welcomeScreen.classList.add("hidden");
             presentation.classList.remove("hidden");
 
             currentSlide = 0;
+
             slides.forEach((slide, index) => {
                 slide.classList.toggle("active", index === 0);
                 slide.setAttribute(
@@ -269,6 +353,7 @@ document.addEventListener("DOMContentLoaded", () => {
     restartButton.addEventListener("click", () => {
         stopAutoPlay();
         stopFireworks();
+        stopAmbientEffects();
 
         started = false;
         currentSlide = 0;
@@ -293,10 +378,8 @@ document.addEventListener("DOMContentLoaded", () => {
     // FUEGOS ARTIFICIALES
     // =====================================
 
-    const fireworks = document.getElementById("fireworks");
-
     function createFirework() {
-        if (!fireworks) return;
+        if (!fireworks || reducedMotion) return;
 
         const centerX = Math.random() * 100;
         const centerY = 15 + Math.random() * 65;
@@ -304,6 +387,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         for (let i = 0; i < particleCount; i++) {
             const spark = document.createElement("span");
+
             spark.className = "spark";
 
             const angle = (Math.PI * 2 * i) / particleCount;
@@ -311,10 +395,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
             spark.style.left = centerX + "%";
             spark.style.top = centerY + "%";
+
             spark.style.setProperty(
                 "--x",
                 Math.cos(angle) * distance + "px"
             );
+
             spark.style.setProperty(
                 "--y",
                 Math.sin(angle) * distance + "px"
@@ -329,11 +415,11 @@ document.addEventListener("DOMContentLoaded", () => {
     function startFireworks() {
         stopFireworks();
 
+        if (reducedMotion) return;
+
         createFirework();
 
-        fireworksTimer = setInterval(() => {
-            createFirework();
-        }, 850);
+        fireworksTimer = setInterval(createFirework, 1000);
     }
 
     function stopFireworks() {
@@ -384,10 +470,10 @@ document.addEventListener("DOMContentLoaded", () => {
         const differenceX = touchEndX - touchStartX;
         const differenceY = touchEndY - touchStartY;
 
-        // Solo reconoce deslizamientos horizontales.
-        if (Math.abs(differenceX) > 60 &&
-            Math.abs(differenceX) > Math.abs(differenceY)) {
-
+        if (
+            Math.abs(differenceX) > 60 &&
+            Math.abs(differenceX) > Math.abs(differenceY)
+        ) {
             stopAutoPlay();
 
             if (differenceX < 0) {
@@ -402,7 +488,9 @@ document.addEventListener("DOMContentLoaded", () => {
     // INICIALIZACIÓN
     // =====================================
 
-    distributePhotos();
     createStars();
+    createAmbientGlows();
+    distributePhotos();
     updateNavigation();
+
 });
