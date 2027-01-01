@@ -4,272 +4,180 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#160d28">
-
-    <title>Un pequeño detalle para Melvin 💜</title>
+    <meta name="theme-color" content="#210b35">
+    <title>Una sorpresa para Melvin | Feliz 2027</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="css/styles.css">
     <script src="js/script.js" defer></script>
 </head>
-
 <body>
 
-    <div class="background-effects" id="backgroundEffects"></div>
     <div class="stars" id="stars"></div>
 
-    <!-- Música -->
-    <audio id="backgroundMusic" loop>
-        <source src="assets/musica/fondo.mp3" type="audio/mpeg">
-    </audio>
-
-    <!-- PANTALLA DE BIENVENIDA -->
-    <div class="welcome-screen" id="welcomeScreen">
-
+    <!-- PANTALLA INICIAL -->
+    <section class="welcome-screen" id="welcomeScreen">
         <div class="welcome-content">
+            <p class="eyebrow">UNA PEQUEÑA SORPRESA</p>
 
-            <span class="welcome-label">UN PEQUEÑO DETALLE PARA TI</span>
+            <h1>Hay algo especial<br>para ti...</h1>
 
-            <h1>
-                Tengo algo<br>
-                <span>especial</span> para ti
-            </h1>
-
-            <p class="welcome-description">
-                Antes de que termine este año,<br>
-                quería compartirte algo bonito.
+            <p class="welcome-message">
+                Antes de que termine el año,<br>
+                quisiera entregarte algo.
             </p>
 
-            <div class="bouquet-container">
+            <!-- Ramo de flores animado -->
+            <div class="bouquet" aria-label="Ramo de flores ilustrado">
+                <div class="flower flower-one">
+                    <span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span>
+                    <i></i>
+                </div>
 
-                <div class="bouquet-glow"></div>
+                <div class="flower flower-two">
+                    <span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span>
+                    <i></i>
+                </div>
 
-                <img
-                    src="assets/fotos/ramo.jpg"
-                    class="bouquet-image"
-                    alt="Un hermoso ramo de flores"
-                >
+                <div class="flower flower-three">
+                    <span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span>
+                    <i></i>
+                </div>
 
-                <div class="bouquet-heart">♡</div>
+                <div class="flower flower-four">
+                    <span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span>
+                    <i></i>
+                </div>
 
+                <div class="stems"></div>
+                <div class="leaves leaf-one"></div>
+                <div class="leaves leaf-two"></div>
+                <div class="bouquet-wrap"></div>
+                <div class="bouquet-ribbon"></div>
             </div>
+
+            <p class="flower-caption">Unas flores para alegrar tu día 🌷</p>
 
             <button class="start-button" id="startButton">
-                <span>Comenzar la sorpresa</span>
-                <span class="button-arrow">→</span>
+                <span>Recibir flores</span>
+                <span aria-hidden="true">♡</span>
             </button>
 
-            <p class="welcome-footer">
-                Hecho con cariño ♡
-            </p>
-
+            <p class="small-note">Hecho con cariño para ti</p>
         </div>
+    </section>
 
-    </div>
+    <!-- PRESENTACIÓN -->
+    <main class="presentation hidden" id="presentation">
 
-
-    <!-- EXPERIENCIA PRINCIPAL -->
-    <main class="experience" id="experience">
-
-        <div class="ambient-circle circle-one"></div>
-        <div class="ambient-circle circle-two"></div>
-
-        <!-- Indicador de progreso -->
-        <div class="progress-container">
-            <div class="progress-track">
-                <div class="progress-fill" id="progressFill"></div>
-            </div>
-
-            <div class="slide-counter" id="slideCounter">
-                01 / 06
-            </div>
+        <div class="top-label">
+            <span>✦</span> UN DETALLE PARA TI <span>✦</span>
         </div>
-
 
         <!-- ESCENA 1 -->
-        <section class="slide active">
-
-            <div class="slide-content">
-
-                <span class="eyebrow">UN NUEVO CAPÍTULO</span>
-
-                <h2>
-                    Antes de que termine<br>
-                    este año...
-                </h2>
-
-                <p class="slide-description">
-                    Hay algo que me gustaría compartir contigo.
-                </p>
-
-                <div class="decorative-heart">♡</div>
-
-            </div>
-
+        <section class="slide active" aria-hidden="false">
+            <p class="scene-number">01 — Un nuevo comienzo</p>
+            <h2>Antes de que termine el año...</h2>
+            <p class="scene-text">
+                Quería tomarme un momento para compartirte
+                unas palabras y desearte algo bonito.
+            </p>
+            <div class="photo-gallery" data-gallery></div>
         </section>
-
 
         <!-- ESCENA 2 -->
-        <section class="slide">
-
-            <div class="slide-content">
-
-                <span class="eyebrow">A VECES...</span>
-
-                <h2>
-                    Las personas llegan<br>
-                    <em>sin avisar.</em>
-                </h2>
-
-                <p class="slide-description">
-                    Y algunas coincidencias terminan convirtiéndose
-                    en pequeños momentos que vale la pena recordar.
-                </p>
-
-                <div class="floating-heart">♡</div>
-
-            </div>
-
+        <section class="slide" aria-hidden="true">
+            <p class="scene-number">02 — Las coincidencias</p>
+            <h2>Las personas llegan sin avisar</h2>
+            <p class="scene-text">
+                Y algunas coincidencias hacen que los días
+                tengan un toque diferente.
+            </p>
+            <div class="photo-gallery" data-gallery></div>
         </section>
-
 
         <!-- ESCENA 3 -->
-        <section class="slide">
-
-            <div class="slide-content">
-
-                <span class="eyebrow">UN BONITO DETALLE</span>
-
-                <h2>
-                    Me alegra que<br>
-                    <em>coincidiéramos.</em>
-                </h2>
-
-                <p class="slide-description">
-                    Porque conocer personas especiales también
-                    es una de esas cosas bonitas que nos regala la vida.
-                </p>
-
-                <div class="photo-gallery" id="photoGallery"></div>
-
-            </div>
-
+        <section class="slide" aria-hidden="true">
+            <p class="scene-number">03 — Un detalle</p>
+            <h2>Me alegra que coincidiéramos</h2>
+            <p class="scene-text">
+                A veces, conocer a alguien puede convertirse
+                en una de esas pequeñas cosas que alegran el día.
+            </p>
+            <div class="photo-gallery" data-gallery></div>
         </section>
-
 
         <!-- ESCENA 4 -->
-        <section class="slide">
-
-            <div class="slide-content">
-
-                <span class="eyebrow">MI DESEO PARA TI</span>
-
-                <h2>
-                    Que nunca te falten<br>
-                    <em>motivos para sonreír.</em>
-                </h2>
-
-                <p class="slide-description">
-                    Que siempre encuentres razones para sentirte feliz,
-                    orgulloso de ti y emocionado por lo que viene.
-                </p>
-
-                <div class="sparkle-decoration">✦</div>
-
-            </div>
-
+        <section class="slide" aria-hidden="true">
+            <p class="scene-number">04 — Buenos deseos</p>
+            <h2>Que nunca te falten motivos para sonreír</h2>
+            <p class="scene-text">
+                Que tengas tranquilidad, momentos felices
+                y personas que sumen cosas bonitas a tu vida.
+            </p>
+            <div class="photo-gallery" data-gallery></div>
         </section>
-
 
         <!-- ESCENA 5 -->
-        <section class="slide">
-
-            <div class="slide-content">
-
-                <span class="eyebrow">QUE VENGAN COSAS BONITAS</span>
-
-                <h2>
-                    Que la vida te<br>
-                    <em>sorprenda bonito.</em>
-                </h2>
-
-                <p class="slide-description">
-                    Que este nuevo año llegue lleno de oportunidades,
-                    tranquilidad, aprendizajes y momentos inolvidables.
-                </p>
-
-                <div class="year-decoration">2027</div>
-
-            </div>
-
+        <section class="slide" aria-hidden="true">
+            <p class="scene-number">05 — Lo que viene</p>
+            <h2>Que la vida te sorprenda bonito</h2>
+            <p class="year">2027</p>
+            <p class="scene-text">
+                Que este nuevo año venga cargado de oportunidades,
+                aprendizajes y sueños cumplidos.
+            </p>
+            <div class="photo-gallery" data-gallery></div>
         </section>
-
 
         <!-- ESCENA 6 -->
-        <section class="slide final-slide">
-
-            <div class="slide-content">
-
-                <span class="eyebrow">UN NUEVO COMIENZO</span>
-
-                <h2>
-                    ¡Feliz Año Nuevo,<br>
-                    <em>Melvin!</em>
-                </h2>
-
-                <p class="slide-description final-message">
-                    Espero que este 2027 te regale muchas sonrisas,
-                    sueños cumplidos y motivos para seguir brillando.
-
-                    <br><br>
-
-                    Que sea un año tan bonito como las personas
-                    que hacen especiales nuestros días.
-                </p>
-
-                <div class="final-heart">♡</div>
-
-                <p class="signature">
-                    Con cariño, para ti.
-                </p>
-
-                <button class="restart-button" id="restartButton">
-                    Volver a verlo ↻
-                </button>
-
-            </div>
-
+        <section class="slide final-slide" aria-hidden="true">
+            <p class="scene-number">06 — Con cariño</p>
+            <div class="final-decoration">✧</div>
+            <h2>¡Feliz Año Nuevo,<br>Melvin!</h2>
+            <p class="scene-text">
+                Que el 2027 te regale muchas razones para ser feliz.
+                Y que nunca te falten flores, sonrisas
+                y momentos que valgan la pena recordar.
+            </p>
+            <p class="final-signature">Con cariño ♡</p>
+            <div class="photo-gallery" data-gallery></div>
             <div class="fireworks" id="fireworks"></div>
-
         </section>
 
-
         <!-- CONTROLES -->
-        <div class="navigation-controls">
+        <div class="navigation">
+            <button id="prevButton" class="nav-button" aria-label="Escena anterior">‹</button>
 
-            <button class="nav-button" id="prevButton" aria-label="Anterior">
-                ←
-            </button>
+            <div class="progress-area">
+                <div class="progress-track">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <span id="slideCounter">1 / 6</span>
+            </div>
 
-            <div class="navigation-dots" id="navigationDots"></div>
-
-            <button class="nav-button" id="nextButton" aria-label="Siguiente">
-                →
-            </button>
-
+            <button id="nextButton" class="nav-button" aria-label="Siguiente escena">›</button>
         </div>
 
-
-        <!-- CONTROL DE MÚSICA -->
-        <button class="music-button" id="musicButton" aria-label="Activar música">
-            ♫
+        <button class="music-button" id="musicButton" aria-label="Activar o pausar música">
+            ♫ <span id="musicLabel">Música</span>
         </button>
 
+        <button class="restart-button" id="restartButton">
+            Volver al inicio ↺
+        </button>
     </main>
+
+    <audio id="backgroundMusic" loop preload="auto">
+        <source src="assets/musica/fondo.mp3" type="audio/mpeg">
+    </audio>
 
 </body>
 </html>
