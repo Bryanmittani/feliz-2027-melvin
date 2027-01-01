@@ -34,6 +34,46 @@ button {
     font: inherit;
 }
 
+/* ==================================
+   EFECTOS AMBIENTALES
+================================== */
+
+.ambient-effects {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.ambient-glow {
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #d77acb18, transparent 70%);
+    filter: blur(12px);
+    animation: glow-drift 13s ease-in-out infinite alternate;
+}
+
+.ambient-glow:nth-child(1) {
+    top: 5%;
+    left: -130px;
+}
+
+.ambient-glow:nth-child(2) {
+    right: -130px;
+    bottom: 5%;
+    animation-delay: -6s;
+}
+
+@keyframes glow-drift {
+    from { transform: translate(0, 0) scale(.85); }
+    to { transform: translate(60px, 45px) scale(1.25); }
+}
+
+/* Estrellas */
+
 .stars {
     position: fixed;
     inset: 0;
@@ -53,11 +93,80 @@ button {
 }
 
 @keyframes twinkle {
-    0%, 100% { opacity: .2; transform: scale(.7); }
-    50% { opacity: .9; transform: scale(1.4); }
+    0%, 100% {
+        opacity: .15;
+        transform: scale(.7);
+    }
+    50% {
+        opacity: .9;
+        transform: scale(1.5);
+    }
 }
 
-/* PANTALLA INICIAL */
+/* Partículas laterales */
+
+.side-particle {
+    position: absolute;
+    bottom: -30px;
+    left: var(--left);
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: var(--particle-color);
+    opacity: 0;
+    box-shadow: 0 0 12px 2px var(--particle-color);
+    animation: particle-rise var(--duration) linear forwards;
+}
+
+@keyframes particle-rise {
+    0% {
+        opacity: 0;
+        transform: translate(0, 0) scale(.5);
+    }
+    15% {
+        opacity: .7;
+    }
+    80% {
+        opacity: .4;
+    }
+    100% {
+        opacity: 0;
+        transform: translate(var(--drift), -110vh) scale(1.2);
+    }
+}
+
+/* Pétalos */
+
+.petal {
+    position: absolute;
+    top: -35px;
+    left: var(--left);
+    width: 11px;
+    height: 17px;
+    border-radius: 80% 10% 80% 10%;
+    background: linear-gradient(135deg, #ffd8ee, #d87db8);
+    opacity: 0;
+    filter: drop-shadow(0 0 5px #f3b5dd55);
+    animation: petal-fall var(--duration) linear forwards;
+}
+
+@keyframes petal-fall {
+    0% {
+        opacity: 0;
+        transform: translate(0, -10px) rotate(0);
+    }
+    10% {
+        opacity: .65;
+    }
+    100% {
+        opacity: 0;
+        transform: translate(var(--drift), 110vh) rotate(600deg);
+    }
+}
+
+/* ==================================
+   PANTALLA DE BIENVENIDA
+================================== */
 
 .welcome-screen {
     position: relative;
@@ -74,7 +183,8 @@ button {
 
 .welcome-screen.leaving {
     opacity: 0;
-    transform: scale(1.04);
+    transform: scale(1.06);
+    filter: blur(5px);
     pointer-events: none;
 }
 
@@ -83,6 +193,18 @@ button {
     display: flex;
     align-items: center;
     flex-direction: column;
+    animation: content-appear 1.2s ease both;
+}
+
+@keyframes content-appear {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .eyebrow,
@@ -100,6 +222,12 @@ button {
     font-size: clamp(2.4rem, 7vw, 4.5rem);
     line-height: 1.12;
     font-weight: 500;
+    animation: title-glow 4s ease-in-out infinite;
+}
+
+@keyframes title-glow {
+    0%, 100% { text-shadow: 0 0 0 transparent; }
+    50% { text-shadow: 0 0 25px #f2b8df33; }
 }
 
 .welcome-message {
@@ -109,20 +237,36 @@ button {
     font-size: clamp(.95rem, 2.5vw, 1.1rem);
 }
 
-/* RAMO DE FLORES */
+/* ==================================
+   RAMO DE FLORES
+================================== */
 
 .bouquet {
     position: relative;
     width: min(270px, 75vw);
     height: 230px;
     margin: 22px auto 10px;
-    animation: bouquet-arrive 1.5s cubic-bezier(.2,.8,.2,1) both;
+    animation: bouquet-arrive 1.7s cubic-bezier(.2,.8,.2,1) both,
+               bouquet-float 5s 1.7s ease-in-out infinite;
 }
 
 @keyframes bouquet-arrive {
-    0% { opacity: 0; transform: translateY(100px) scale(.65) rotate(-8deg); }
-    65% { opacity: 1; transform: translateY(-8px) scale(1.04) rotate(2deg); }
-    100% { transform: translateY(0) scale(1) rotate(0); }
+    0% {
+        opacity: 0;
+        transform: translateY(100px) scale(.55) rotate(-12deg);
+    }
+    65% {
+        opacity: 1;
+        transform: translateY(-8px) scale(1.05) rotate(3deg);
+    }
+    100% {
+        transform: translateY(0) scale(1) rotate(0);
+    }
+}
+
+@keyframes bouquet-float {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -8px; }
 }
 
 .flower {
@@ -133,14 +277,36 @@ button {
     animation: flower-sway 4s ease-in-out infinite;
 }
 
-.flower-one { left: 32px; top: 48px; transform: scale(.88); }
-.flower-two { left: 102px; top: 12px; transform: scale(1.05); animation-delay: .3s; }
-.flower-three { right: 25px; top: 55px; transform: scale(.9); animation-delay: .6s; }
-.flower-four { left: 105px; top: 90px; transform: scale(.72); animation-delay: .9s; }
+.flower-one {
+    left: 32px;
+    top: 48px;
+    transform: scale(.88);
+}
+
+.flower-two {
+    left: 102px;
+    top: 12px;
+    transform: scale(1.05);
+    animation-delay: .3s;
+}
+
+.flower-three {
+    right: 25px;
+    top: 55px;
+    transform: scale(.9);
+    animation-delay: .6s;
+}
+
+.flower-four {
+    left: 105px;
+    top: 90px;
+    transform: scale(.72);
+    animation-delay: .9s;
+}
 
 @keyframes flower-sway {
-    0%, 100% { rotate: -3deg; }
-    50% { rotate: 4deg; }
+    0%, 100% { rotate: -5deg; }
+    50% { rotate: 6deg; }
 }
 
 .flower span {
@@ -195,10 +361,26 @@ button {
     height: 20px;
     border-radius: 100% 0 100% 0;
     background: linear-gradient(120deg, #a5d58b, #397a55);
+    animation: leaves-wave 4s ease-in-out infinite;
 }
 
-.leaf-one { top: 143px; left: 49px; transform: rotate(25deg); }
-.leaf-two { top: 155px; right: 44px; transform: rotate(155deg); }
+.leaf-one {
+    top: 143px;
+    left: 49px;
+    transform: rotate(25deg);
+}
+
+.leaf-two {
+    top: 155px;
+    right: 44px;
+    transform: rotate(155deg);
+    animation-delay: 1s;
+}
+
+@keyframes leaves-wave {
+    0%, 100% { rotate: -3deg; }
+    50% { rotate: 5deg; }
+}
 
 .bouquet-wrap {
     position: absolute;
@@ -231,7 +413,14 @@ button {
     font-style: italic;
     font-size: 1.05rem;
     margin: 8px 0 22px;
+    animation: caption-pulse 3s ease-in-out infinite;
 }
+
+@keyframes caption-pulse {
+    50% { opacity: .65; }
+}
+
+/* BOTÓN */
 
 .start-button {
     display: inline-flex;
@@ -246,12 +435,22 @@ button {
     font-weight: 700;
     cursor: pointer;
     box-shadow: 0 8px 30px #e7a9d933;
+    animation: button-glow 3s ease-in-out infinite;
     transition: transform .25s, box-shadow .25s;
 }
 
+@keyframes button-glow {
+    0%, 100% { box-shadow: 0 8px 25px #e7a9d933; }
+    50% { box-shadow: 0 8px 38px #e7a9d977; }
+}
+
 .start-button:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 35px #e7a9d966;
+    transform: translateY(-4px) scale(1.04);
+}
+
+.start-button:disabled {
+    opacity: .6;
+    cursor: wait;
 }
 
 .small-note {
@@ -260,7 +459,9 @@ button {
     font-size: .75rem;
 }
 
-/* PRESENTACIÓN */
+/* ==================================
+   PRESENTACIÓN Y ESCENAS
+================================== */
 
 .hidden {
     display: none !important;
@@ -304,11 +505,13 @@ button {
     visibility: hidden;
     pointer-events: none;
     z-index: 1;
-    transform: translate(-50%, -45%) scale(.97);
+    transform: translate(-50%, -43%) scale(.94);
+    filter: blur(8px);
     transition:
-        opacity .65s ease,
-        transform .65s ease,
-        visibility .65s;
+        opacity .75s ease,
+        transform .75s cubic-bezier(.2,.8,.2,1),
+        filter .75s ease,
+        visibility .75s;
     scrollbar-width: thin;
     scrollbar-color: #8d5aa5 transparent;
 }
@@ -319,11 +522,13 @@ button {
     pointer-events: auto;
     z-index: 2;
     transform: translate(-50%, -50%) scale(1);
+    filter: blur(0);
 }
 
 .scene-number {
     margin-bottom: 18px;
     font-size: .68rem;
+    animation: rise-in .8s both;
 }
 
 .slide h2 {
@@ -334,6 +539,7 @@ button {
     line-height: 1.16;
     font-weight: 500;
     text-wrap: balance;
+    animation: rise-in .9s .1s both;
 }
 
 .scene-text {
@@ -343,6 +549,18 @@ button {
     font-size: clamp(.92rem, 2vw, 1.08rem);
     line-height: 1.8;
     text-wrap: pretty;
+    animation: rise-in .9s .2s both;
+}
+
+@keyframes rise-in {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .year {
@@ -352,9 +570,17 @@ button {
     font-size: clamp(3.5rem, 12vw, 6.5rem);
     letter-spacing: .08em;
     text-shadow: 0 0 35px #f5d6a044;
+    animation: year-glow 3s ease-in-out infinite;
 }
 
-/* FOTOGRAFÍAS RESPONSIVAS */
+@keyframes year-glow {
+    0%, 100% { text-shadow: 0 0 15px #f5d6a033; }
+    50% { text-shadow: 0 0 40px #f5d6a099; }
+}
+
+/* ==================================
+   FOTOGRAFÍAS GIRATORIAS
+================================== */
 
 .photo-gallery {
     width: min(100%, 720px);
@@ -366,23 +592,75 @@ button {
 }
 
 .photo-card {
+    position: relative;
     min-width: 0;
     min-height: 150px;
     height: clamp(150px, 27vh, 270px);
     padding: 9px;
     border-radius: 13px;
     background: linear-gradient(145deg, #fff9ff, #e9d8ed);
-    box-shadow: 0 12px 35px #08020f66, 0 0 20px #e7b8f322;
-    transform: rotate(-2deg);
-    transition: transform .35s ease;
+    box-shadow:
+        0 12px 35px #08020f66,
+        0 0 20px #e7b8f322;
+    overflow: hidden;
+    opacity: 0;
+    animation: photo-arrive .9s cubic-bezier(.2,.8,.2,1) forwards,
+               photo-float 6s ease-in-out 1s infinite;
 }
 
-.photo-card:nth-child(even) {
-    transform: rotate(2deg) translateY(8px);
+.photo-card:nth-child(1) {
+    --rotation: -4deg;
+    animation-delay: .2s, 1.2s;
 }
 
-.photo-card:hover {
-    transform: rotate(0) translateY(-5px) scale(1.02);
+.photo-card:nth-child(2) {
+    --rotation: 4deg;
+    animation-delay: .4s, 1.4s;
+}
+
+@keyframes photo-arrive {
+    from {
+        opacity: 0;
+        transform: translateY(45px) rotate(-12deg) scale(.85);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) rotate(var(--rotation)) scale(1);
+    }
+}
+
+@keyframes photo-float {
+    0%, 100% {
+        transform: translateY(0) rotate(var(--rotation));
+    }
+    50% {
+        transform: translateY(-9px) rotate(calc(var(--rotation) * -1));
+    }
+}
+
+.photo-card:nth-child(2) {
+    --rotation: 4deg;
+}
+
+.photo-card::before {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    inset: -100% -50%;
+    pointer-events: none;
+    background: linear-gradient(
+        115deg,
+        transparent 40%,
+        #ffffff77 50%,
+        transparent 60%
+    );
+    transform: translateX(-100%) rotate(15deg);
+    animation: photo-shine 7s 2s ease-in-out infinite;
+}
+
+@keyframes photo-shine {
+    0%, 65% { transform: translateX(-100%) rotate(15deg); }
+    85%, 100% { transform: translateX(100%) rotate(15deg); }
 }
 
 .photo-card img {
@@ -394,6 +672,11 @@ button {
     object-fit: contain;
     object-position: center;
     background: #2a1535;
+    transition: transform 1.2s ease;
+}
+
+.photo-card:hover img {
+    transform: scale(1.04);
 }
 
 .final-slide .photo-gallery {
@@ -404,6 +687,11 @@ button {
     margin-bottom: 12px;
     color: var(--gold);
     font-size: 2rem;
+    animation: decoration-spin 12s linear infinite;
+}
+
+@keyframes decoration-spin {
+    to { transform: rotate(360deg); }
 }
 
 .final-signature {
@@ -414,7 +702,9 @@ button {
     font-style: italic;
 }
 
-/* NAVEGACIÓN */
+/* ==================================
+   NAVEGACIÓN
+================================== */
 
 .navigation {
     position: fixed;
@@ -445,7 +735,7 @@ button {
 
 .nav-button:hover {
     background: #ffffff35;
-    transform: scale(1.07);
+    transform: scale(1.1);
 }
 
 .progress-area {
@@ -471,7 +761,7 @@ button {
     height: 100%;
     border-radius: 5px;
     background: linear-gradient(90deg, var(--pink), var(--gold));
-    transition: width .4s ease;
+    transition: width .5s ease;
 }
 
 .music-button,
@@ -486,6 +776,13 @@ button {
     padding: 10px 15px;
     cursor: pointer;
     backdrop-filter: blur(8px);
+    transition: background .25s, transform .25s;
+}
+
+.music-button:hover,
+.restart-button:hover {
+    background: #62347a;
+    transform: translateY(-2px);
 }
 
 .music-button {
@@ -497,7 +794,9 @@ button {
     font-size: .75rem;
 }
 
-/* FUEGOS ARTIFICIALES */
+/* ==================================
+   FUEGOS ARTIFICIALES
+================================== */
 
 .fireworks {
     position: fixed;
@@ -518,11 +817,19 @@ button {
 }
 
 @keyframes sparkle {
-    0% { opacity: 1; transform: translate(0, 0) scale(1); }
-    100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(.1); }
+    0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(var(--x), var(--y)) scale(.1);
+    }
 }
 
-/* TABLETS */
+/* ==================================
+   TABLETS
+================================== */
 
 @media (max-width: 768px) {
     .presentation {
@@ -549,7 +856,9 @@ button {
     }
 }
 
-/* CELULARES */
+/* ==================================
+   CELULARES
+================================== */
 
 @media (max-width: 520px) {
     .welcome-screen {
@@ -561,7 +870,7 @@ button {
     }
 
     .bouquet {
-        transform: scale(.9);
+        width: 250px;
         margin: 12px auto 5px;
     }
 
@@ -600,12 +909,11 @@ button {
     .photo-card,
     .photo-card:nth-child(even) {
         width: 100%;
-        height: clamp(150px, 25vh, 220px);
-        transform: none;
+        height: clamp(150px, 23vh, 210px);
     }
 
-    .photo-card img {
-        object-fit: contain;
+    .photo-card:hover img {
+        transform: none;
     }
 
     .navigation {
@@ -636,9 +944,20 @@ button {
     .final-slide .photo-gallery {
         width: min(100%, 350px);
     }
+
+    .side-particle {
+        opacity: .5;
+    }
+
+    .petal {
+        width: 8px;
+        height: 12px;
+    }
 }
 
-/* CELULARES MUY PEQUEÑOS */
+/* ==================================
+   CELULARES PEQUEÑOS
+================================== */
 
 @media (max-width: 360px) {
     .photo-card,
@@ -659,7 +978,9 @@ button {
     }
 }
 
-/* PANTALLAS BAJAS / HORIZONTALES */
+/* ==================================
+   PANTALLAS BAJAS
+================================== */
 
 @media (max-height: 620px) and (min-width: 521px) {
     .slide {
@@ -691,11 +1012,11 @@ button {
         transform: scale(.72);
         margin: 0 auto;
     }
-
-    .welcome-message {
-        margin-top: 8px;
-    }
 }
+
+/* ==================================
+   ACCESIBILIDAD
+================================== */
 
 @media (prefers-reduced-motion: reduce) {
     *,
