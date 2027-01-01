@@ -1,408 +1,537 @@
 
 document.addEventListener("DOMContentLoaded", () => {
-    const welcomeScreen = document.getElementById("welcomeScreen");
-    const presentation = document.getElementById("presentation");
-    const startButton = document.getElementById("startButton");
-    const prevButton = document.getElementById("prevButton");
-    const nextButton = document.getElementById("nextButton");
-    const restartButton = document.getElementById("restartButton");
-    const musicButton = document.getElementById("musicButton");
-    const musicLabel = document.getElementById("musicLabel");
-    const backgroundMusic = document.getElementById("backgroundMusic");
-    const progressFill = document.getElementById("progressFill");
-    const slideCounter = document.getElementById("slideCounter");
-    const starsContainer = document.getElementById("stars");
+
+    // ==========================================
+    // 1. ELEMENTOS DE LA PÁGINA
+    // ==========================================
 
     const slides = Array.from(document.querySelectorAll(".slide"));
 
+    const prevButton = document.getElementById("prevButton");
+    const nextButton = document.getElementById("nextButton");
+    const startButton = document.getElementById("startButton");
+    const restartButton = document.getElementById("restartButton");
+
+    const progressFill = document.getElementById("progressFill");
+    const sceneCounter = document.getElementById("sceneCounter");
+
+    const music = document.getElementById("backgroundMusic");
+    const musicButton = document.getElementById("musicButton");
+    const musicIcon = document.getElementById("musicIcon");
+    const musicText = document.getElementById("musicText");
+
+    const starsContainer = document.getElementById("stars");
+    const fireworksContainer = document.getElementById("fireworks");
+
+    // ==========================================
+    // 2. VALIDAR ELEMENTOS
+    // ==========================================
+
+    if (slides.length === 0) {
+        console.error("No se encontraron escenas (.slide).");
+        return;
+    }
+
+    if (
+        !prevButton ||
+        !nextButton ||
+        !progressFill ||
+        !sceneCounter
+    ) {
+        console.error("Faltan los controles de navegación.");
+        return;
+    }
+
+    // ==========================================
+    // 3. VARIABLES
+    // ==========================================
+
     let currentSlide = 0;
-    let started = false;
-    let musicPlaying = false;
     let autoPlayTimer = null;
     let fireworksTimer = null;
 
-    const AUTO_PLAY_DELAY = 9000;
+    let isStarted = false;
+    let isAutoPlaying = true;
 
-    // =====================================
-    // FOTOGRAFÍAS: SOLO SE NECESITAN DOS
-    // =====================================
+    const AUTO_TIME = 8000;
 
-    const photos = [
-        {
-            src: "assets/fotos/foto1.jpg",
-            alt: "Fotografía especial 1"
-        },
-        {
-            src: "assets/fotos/foto2.jpg",
-            alt: "Fotografía especial 2"
-        }
-    ];
-
-    function shuffleArray(array) {
-        const result = [...array];
-
-        for (let i = result.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [result[i], result[j]] = [result[j], result[i]];
-        }
-
-        return result;
-    }
-
-    function distributePhotos() {
-        const galleries = document.querySelectorAll("[data-gallery]");
-
-        galleries.forEach(gallery => {
-            gallery.innerHTML = "";
-
-            // Cada escena recibe las dos fotos en orden aleatorio.
-            const randomPhotos = shuffleArray(photos);
-
-            randomPhotos.forEach(photo => {
-                const card = document.createElement("div");
-                card.className = "photo-card";
-
-                const img = document.createElement("img");
-                img.src = photo.src;
-                img.alt = photo.alt;
-                img.loading = "lazy";
-                img.decoding = "async";
-
-                img.onerror = () => {
-                    card.innerHTML = `
-                        <div style="
-                            height:100%;
-                            display:flex;
-                            align-items:center;
-                            justify-content:center;
-                            color:#f2b8df;
-                            font-size:13px;
-                            text-align:center;
-                            padding:15px;
-                        ">
-                            No se pudo cargar esta fotografía.
-                            Revisa el nombre del archivo.
-                        </div>
-                    `;
-                };
-
-                card.appendChild(img);
-                gallery.appendChild(card);
-            });
-        });
-    }
-
-    // =====================================
-    // ESTRELLAS DEL FONDO
-    // =====================================
+    // ==========================================
+    // 4. GENERAR ESTRELLAS
+    // ==========================================
 
     function createStars() {
+
         if (!starsContainer) return;
 
         starsContainer.innerHTML = "";
 
         for (let i = 0; i < 65; i++) {
+
             const star = document.createElement("span");
+
             star.className = "star";
 
             star.style.left = Math.random() * 100 + "%";
             star.style.top = Math.random() * 100 + "%";
-            star.style.animationDelay = Math.random() * 4 + "s";
-            star.style.animationDuration = (2 + Math.random() * 4) + "s";
+
+            star.style.animationDelay =
+                Math.random() * 4 + "s";
+
+            star.style.animationDuration =
+                (2 + Math.random() * 4) + "s";
 
             starsContainer.appendChild(star);
         }
     }
 
-    // =====================================
-    // MÚSICA
-    // =====================================
+    // ==========================================
+    // 5. CONTROL DE MÚSICA
+    // ==========================================
+
+    function updateMusicButton(playing) {
+
+        if (!musicButton) return;
+
+        musicButton.classList.toggle("playing", playing);
+
+        if (musicIcon) {
+            musicIcon.textContent = playing ? "♫" : "♪";
+        }
+
+        if (musicText) {
+            musicText.textContent = playing
+                ? "Pausar música"
+                : "Activar música";
+        }
+
+        musicButton.setAttribute(
+            "aria-label",
+            playing ? "Pausar música" : "Activar música"
+        );
+    }
 
     async function playMusic() {
+
+        if (!music) return;
+
         try {
-            await backgroundMusic.play();
-            musicPlaying = true;
-            updateMusicButton();
+
+            await music.play();
+
+            updateMusicButton(true);
+
         } catch (error) {
-            musicPlaying = false;
-            updateMusicButton();
-            console.warn("No se pudo reproducir la música:", error);
+
+            updateMusicButton(false);
+
+            console.warn(
+                "No se pudo reproducir el archivo de música.",
+                error
+            );
         }
     }
 
     function pauseMusic() {
-        backgroundMusic.pause();
-        musicPlaying = false;
-        updateMusicButton();
+
+        if (!music) return;
+
+        music.pause();
+
+        updateMusicButton(false);
     }
 
-    function updateMusicButton() {
-        if (!musicButton || !musicLabel) return;
+    if (musicButton && music) {
 
-        musicButton.innerHTML = musicPlaying
-            ? '♫ <span id="musicLabel">Pausar</span>'
-            : '♫ <span id="musicLabel">Música</span>';
+        musicButton.addEventListener("click", () => {
+
+            if (music.paused) {
+                playMusic();
+            } else {
+                pauseMusic();
+            }
+
+        });
+
+        music.addEventListener("play", () => {
+            updateMusicButton(true);
+        });
+
+        music.addEventListener("pause", () => {
+            updateMusicButton(false);
+        });
+
+        music.addEventListener("ended", () => {
+            updateMusicButton(false);
+        });
+
+        music.addEventListener("error", () => {
+            console.error(
+                "No se encontró la música en assets/musica/fondo.mp3"
+            );
+
+            updateMusicButton(false);
+        });
     }
 
-    musicButton.addEventListener("click", async () => {
-        if (musicPlaying) {
-            pauseMusic();
-        } else {
-            await playMusic();
+    // ==========================================
+    // 6. FUEGOS ARTIFICIALES
+    // ==========================================
+
+    function createFirework(x, y) {
+
+        if (!fireworksContainer) return;
+
+        const colors = [
+            "#ffd7a1",
+            "#e7b5ff",
+            "#ffb7d9",
+            "#ffffff",
+            "#c6a2ff"
+        ];
+
+        const particleCount = 24;
+
+        for (let i = 0; i < particleCount; i++) {
+
+            const particle = document.createElement("span");
+
+            const angle =
+                (Math.PI * 2 * i) / particleCount;
+
+            const distance =
+                45 + Math.random() * 75;
+
+            particle.className = "firework-particle";
+
+            particle.style.left = x + "px";
+            particle.style.top = y + "px";
+
+            particle.style.setProperty(
+                "--x",
+                Math.cos(angle) * distance + "px"
+            );
+
+            particle.style.setProperty(
+                "--y",
+                Math.sin(angle) * distance + "px"
+            );
+
+            particle.style.background =
+                colors[Math.floor(Math.random() * colors.length)];
+
+            fireworksContainer.appendChild(particle);
+
+            setTimeout(() => {
+                particle.remove();
+            }, 1300);
         }
-    });
-
-    // =====================================
-    // NAVEGACIÓN
-    // =====================================
-
-    function updateNavigation() {
-        progressFill.style.width =
-            ((currentSlide + 1) / slides.length) * 100 + "%";
-
-        slideCounter.textContent =
-            `${currentSlide + 1} / ${slides.length}`;
-
-        prevButton.disabled = false;
-        nextButton.disabled = false;
     }
+
+    function startFireworks() {
+
+        if (!fireworksContainer || fireworksTimer) return;
+
+        createFirework(
+            window.innerWidth * 0.25,
+            window.innerHeight * 0.3
+        );
+
+        createFirework(
+            window.innerWidth * 0.75,
+            window.innerHeight * 0.35
+        );
+
+        fireworksTimer = setInterval(() => {
+
+            const x = Math.random() * window.innerWidth;
+            const y = Math.random() * window.innerHeight * 0.55;
+
+            createFirework(x, y);
+
+        }, 800);
+    }
+
+    function stopFireworks() {
+
+        clearInterval(fireworksTimer);
+
+        fireworksTimer = null;
+
+        if (fireworksContainer) {
+            fireworksContainer.innerHTML = "";
+        }
+    }
+
+    // ==========================================
+    // 7. TEMPORIZADOR AUTOMÁTICO
+    // ==========================================
 
     function stopAutoPlay() {
-        if (autoPlayTimer) {
-            clearInterval(autoPlayTimer);
-            autoPlayTimer = null;
-        }
+
+        clearInterval(autoPlayTimer);
+
+        autoPlayTimer = null;
     }
 
     function startAutoPlay() {
+
         stopAutoPlay();
 
-        if (!started || currentSlide === slides.length - 1) return;
+        if (!isStarted || !isAutoPlaying) return;
+
+        // La última escena no avanza automáticamente.
+        if (currentSlide === slides.length - 1) return;
 
         autoPlayTimer = setInterval(() => {
+
             showSlide(currentSlide + 1);
-        }, AUTO_PLAY_DELAY);
+
+        }, AUTO_TIME);
     }
 
-    function showSlide(index) {
-        if (index < 0 || index >= slides.length) return;
+    // ==========================================
+    // 8. MOSTRAR ESCENAS
+    // ==========================================
 
-        slides[currentSlide].classList.remove("active");
-        slides[currentSlide].setAttribute("aria-hidden", "true");
+    function showSlide(index) {
+
+        if (index < 0 || index >= slides.length) return;
 
         currentSlide = index;
 
-        slides[currentSlide].classList.add("active");
-        slides[currentSlide].setAttribute("aria-hidden", "false");
+        slides.forEach((slide, i) => {
 
-        updateNavigation();
+            const active = i === currentSlide;
 
+            slide.classList.toggle("active", active);
+
+            slide.setAttribute(
+                "aria-hidden",
+                String(!active)
+            );
+
+        });
+
+        // Contador de escenas
+        const number = String(currentSlide + 1).padStart(2, "0");
+
+        const total = String(slides.length).padStart(2, "0");
+
+        sceneCounter.textContent = `${number} / ${total}`;
+
+        // Barra de progreso
+        const progress =
+            ((currentSlide + 1) / slides.length) * 100;
+
+        progressFill.style.width = progress + "%";
+
+        // Reiniciar el temporizador
+        startAutoPlay();
+
+        // Control de fuegos artificiales
         if (currentSlide === slides.length - 1) {
+
             stopAutoPlay();
+
             startFireworks();
+
         } else {
+
             stopFireworks();
-            startAutoPlay();
         }
+
+        // Regresar al inicio del contenido de la escena
+        slides[currentSlide].scrollTop = 0;
     }
 
+    // ==========================================
+    // 9. NAVEGACIÓN ANTERIOR Y SIGUIENTE
+    // ==========================================
+
     function nextSlide() {
+
         if (currentSlide < slides.length - 1) {
+
             showSlide(currentSlide + 1);
+
         } else {
+
             showSlide(0);
         }
     }
 
     function previousSlide() {
+
         if (currentSlide > 0) {
+
             showSlide(currentSlide - 1);
+
+        } else {
+
+            showSlide(slides.length - 1);
         }
     }
 
-    prevButton.addEventListener("click", () => {
-        stopAutoPlay();
+    prevButton.addEventListener("click", (event) => {
+
+        event.preventDefault();
+
+        isStarted = true;
+
         previousSlide();
+
     });
 
-    nextButton.addEventListener("click", () => {
-        stopAutoPlay();
+    nextButton.addEventListener("click", (event) => {
+
+        event.preventDefault();
+
+        isStarted = true;
+
         nextSlide();
+
     });
 
-    // =====================================
-    // COMENZAR LA SORPRESA
-    // =====================================
+    // ==========================================
+    // 10. BOTÓN COMENZAR
+    // ==========================================
 
-    startButton.addEventListener("click", async () => {
-        if (started) return;
+    if (startButton) {
 
-        started = true;
+        startButton.addEventListener("click", async (event) => {
 
-        startButton.disabled = true;
-        welcomeScreen.classList.add("leaving");
+            event.preventDefault();
 
-        await playMusic();
+            isStarted = true;
+            isAutoPlaying = true;
 
-        setTimeout(() => {
-            welcomeScreen.classList.add("hidden");
-            presentation.classList.remove("hidden");
+            // La música se activa mediante esta interacción.
+            await playMusic();
 
-            currentSlide = 0;
-            slides.forEach((slide, index) => {
-                slide.classList.toggle("active", index === 0);
-                slide.setAttribute(
-                    "aria-hidden",
-                    index === 0 ? "false" : "true"
-                );
-            });
+            showSlide(1);
 
-            updateNavigation();
-            startAutoPlay();
-        }, 750);
-    });
-
-    // =====================================
-    // REINICIAR
-    // =====================================
-
-    restartButton.addEventListener("click", () => {
-        stopAutoPlay();
-        stopFireworks();
-
-        started = false;
-        currentSlide = 0;
-
-        presentation.classList.add("hidden");
-        welcomeScreen.classList.remove("hidden", "leaving");
-
-        slides.forEach((slide, index) => {
-            slide.classList.toggle("active", index === 0);
-            slide.setAttribute(
-                "aria-hidden",
-                index === 0 ? "false" : "true"
-            );
         });
-
-        startButton.disabled = false;
-
-        updateNavigation();
-    });
-
-    // =====================================
-    // FUEGOS ARTIFICIALES
-    // =====================================
-
-    const fireworks = document.getElementById("fireworks");
-
-    function createFirework() {
-        if (!fireworks) return;
-
-        const centerX = Math.random() * 100;
-        const centerY = 15 + Math.random() * 65;
-        const particleCount = 18;
-
-        for (let i = 0; i < particleCount; i++) {
-            const spark = document.createElement("span");
-            spark.className = "spark";
-
-            const angle = (Math.PI * 2 * i) / particleCount;
-            const distance = 35 + Math.random() * 65;
-
-            spark.style.left = centerX + "%";
-            spark.style.top = centerY + "%";
-            spark.style.setProperty(
-                "--x",
-                Math.cos(angle) * distance + "px"
-            );
-            spark.style.setProperty(
-                "--y",
-                Math.sin(angle) * distance + "px"
-            );
-
-            fireworks.appendChild(spark);
-
-            setTimeout(() => spark.remove(), 1600);
-        }
     }
 
-    function startFireworks() {
-        stopFireworks();
+    // ==========================================
+    // 11. VOLVER A VER LA SORPRESA
+    // ==========================================
 
-        createFirework();
+    if (restartButton) {
 
-        fireworksTimer = setInterval(() => {
-            createFirework();
-        }, 850);
+        restartButton.addEventListener("click", () => {
+
+            isStarted = true;
+            isAutoPlaying = true;
+
+            showSlide(0);
+
+            // La música continúa sin reiniciarse.
+        });
     }
 
-    function stopFireworks() {
-        if (fireworksTimer) {
-            clearInterval(fireworksTimer);
-            fireworksTimer = null;
+    // ==========================================
+    // 12. PAUSAR Y REANUDAR EL CARRUSEL
+    // ==========================================
+
+    document.addEventListener("keydown", (event) => {
+
+        // Evitar interferir con controles de audio u otros elementos.
+        if (
+            event.target instanceof HTMLElement &&
+            ["INPUT", "TEXTAREA", "BUTTON"].includes(event.target.tagName)
+        ) {
+            return;
         }
-
-        if (fireworks) {
-            fireworks.innerHTML = "";
-        }
-    }
-
-    // =====================================
-    // TECLADO
-    // =====================================
-
-    document.addEventListener("keydown", event => {
-        if (!started) return;
 
         if (event.key === "ArrowRight") {
-            stopAutoPlay();
+
+            isStarted = true;
+
             nextSlide();
         }
 
         if (event.key === "ArrowLeft") {
-            stopAutoPlay();
+
+            isStarted = true;
+
             previousSlide();
+        }
+
+        if (event.code === "Space") {
+
+            event.preventDefault();
+
+            if (!isStarted) return;
+
+            isAutoPlaying = !isAutoPlaying;
+
+            if (isAutoPlaying) {
+                startAutoPlay();
+            } else {
+                stopAutoPlay();
+            }
         }
     });
 
-    // =====================================
-    // DESLIZAR EN CELULARES
-    // =====================================
+    // ==========================================
+    // 13. DESLIZAMIENTO EN CELULARES
+    // ==========================================
 
     let touchStartX = 0;
     let touchStartY = 0;
 
-    presentation.addEventListener("touchstart", event => {
-        touchStartX = event.changedTouches[0].screenX;
-        touchStartY = event.changedTouches[0].screenY;
+    document.addEventListener("touchstart", (event) => {
+
+        if (!event.touches.length) return;
+
+        touchStartX = event.touches[0].clientX;
+        touchStartY = event.touches[0].clientY;
+
     }, { passive: true });
 
-    presentation.addEventListener("touchend", event => {
-        const touchEndX = event.changedTouches[0].screenX;
-        const touchEndY = event.changedTouches[0].screenY;
+    document.addEventListener("touchend", (event) => {
 
-        const differenceX = touchEndX - touchStartX;
-        const differenceY = touchEndY - touchStartY;
+        if (!event.changedTouches.length) return;
 
-        // Solo reconoce deslizamientos horizontales.
-        if (Math.abs(differenceX) > 60 &&
-            Math.abs(differenceX) > Math.abs(differenceY)) {
+        const differenceX =
+            touchStartX - event.changedTouches[0].clientX;
 
-            stopAutoPlay();
+        const differenceY =
+            touchStartY - event.changedTouches[0].clientY;
 
-            if (differenceX < 0) {
-                nextSlide();
-            } else {
-                previousSlide();
-            }
+        const horizontalSwipe =
+            Math.abs(differenceX) > 65 &&
+            Math.abs(differenceX) > Math.abs(differenceY) * 1.3;
+
+        if (!horizontalSwipe) return;
+
+        isStarted = true;
+
+        if (differenceX > 0) {
+
+            nextSlide();
+
+        } else {
+
+            previousSlide();
         }
+
     }, { passive: true });
 
-    // =====================================
-    // INICIALIZACIÓN
-    // =====================================
+    // ==========================================
+    // 14. INICIALIZACIÓN
+    // ==========================================
 
-    distributePhotos();
     createStars();
-    updateNavigation();
+
+    // Mostrar la primera escena sin iniciar el carrusel.
+    showSlide(0);
+
+    updateMusicButton(false);
+
+    stopFireworks();
+
+    console.log("Página de recuerdos inicializada correctamente.");
+
 });
