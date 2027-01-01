@@ -1,408 +1,451 @@
 
+/* ==========================================
+   CONFIGURACIÓN
+========================================== */
+
+const slides = document.querySelectorAll(".slide");
+
+const introScreen = document.getElementById("introScreen");
+const experience = document.getElementById("experience");
+
+const startButton = document.getElementById("startButton");
+const prevButton = document.getElementById("prevButton");
+const nextButton = document.getElementById("nextButton");
+const restartButton = document.getElementById("restartButton");
+
+const musicButton = document.getElementById("musicButton");
+const backgroundMusic = document.getElementById("backgroundMusic");
+
+const progressFill = document.getElementById("progressFill");
+const slideCounter = document.getElementById("slideCounter");
+const navigationDots = document.getElementById("navigationDots");
+
+const photoGallery = document.getElementById("photoGallery");
+const starsContainer = document.getElementById("stars");
+const particlesContainer = document.getElementById("particles");
+const fireworksContainer = document.getElementById("fireworks");
+
+const totalSlides = slides.length;
+const AUTOPLAY_TIME = 9000;
+
+let currentSlide = 0;
+let autoplayInterval = null;
+let fireworksInterval = null;
+
+let started = false;
+let musicEnabled = false;
+let autoplayEnabled = true;
+
+const photos = [
+    "assets/fotos/foto1.jpg",
+    "assets/fotos/foto2.jpg"
+];
+
+
+/* ==========================================
+   INICIALIZACIÓN
+========================================== */
+
 document.addEventListener("DOMContentLoaded", () => {
-    const welcomeScreen = document.getElementById("welcomeScreen");
-    const presentation = document.getElementById("presentation");
-    const startButton = document.getElementById("startButton");
-    const prevButton = document.getElementById("prevButton");
-    const nextButton = document.getElementById("nextButton");
-    const restartButton = document.getElementById("restartButton");
-    const musicButton = document.getElementById("musicButton");
-    const musicLabel = document.getElementById("musicLabel");
-    const backgroundMusic = document.getElementById("backgroundMusic");
-    const progressFill = document.getElementById("progressFill");
-    const slideCounter = document.getElementById("slideCounter");
-    const starsContainer = document.getElementById("stars");
+    createStars();
+    createNavigationDots();
+    distributePhotos();
+    createParticles();
+    updateInterface();
+});
 
-    const slides = Array.from(document.querySelectorAll(".slide"));
 
-    let currentSlide = 0;
-    let started = false;
-    let musicPlaying = false;
-    let autoPlayTimer = null;
-    let fireworksTimer = null;
+/* ==========================================
+   COMENZAR EXPERIENCIA
+========================================== */
 
-    const AUTO_PLAY_DELAY = 9000;
+startButton.addEventListener("click", async () => {
+    if (started) return;
 
-    // =====================================
-    // FOTOGRAFÍAS: SOLO SE NECESITAN DOS
-    // =====================================
+    started = true;
 
-    const photos = [
-        {
-            src: "assets/fotos/foto1.jpg",
-            alt: "Fotografía especial 1"
-        },
-        {
-            src: "assets/fotos/foto2.jpg",
-            alt: "Fotografía especial 2"
-        }
-    ];
+    introScreen.classList.add("hidden");
+    experience.classList.add("visible");
 
-    function shuffleArray(array) {
-        const result = [...array];
+    currentSlide = 0;
+    updateInterface();
 
-        for (let i = result.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [result[i], result[j]] = [result[j], result[i]];
-        }
-
-        return result;
+    try {
+        await backgroundMusic.play();
+        musicEnabled = true;
+        musicButton.classList.remove("muted");
+    } catch (error) {
+        musicEnabled = false;
+        musicButton.classList.add("muted");
+        console.log("El navegador no permitió reproducir el audio:", error);
     }
 
-    function distributePhotos() {
-        const galleries = document.querySelectorAll("[data-gallery]");
+    startAutoplay();
+});
 
-        galleries.forEach(gallery => {
-            gallery.innerHTML = "";
 
-            // Cada escena recibe las dos fotos en orden aleatorio.
-            const randomPhotos = shuffleArray(photos);
+/* ==========================================
+   MOSTRAR ESCENA
+========================================== */
 
-            randomPhotos.forEach(photo => {
-                const card = document.createElement("div");
-                card.className = "photo-card";
+function showSlide(index) {
+    if (index < 0) index = totalSlides - 1;
+    if (index >= totalSlides) index = 0;
 
-                const img = document.createElement("img");
-                img.src = photo.src;
-                img.alt = photo.alt;
-                img.loading = "lazy";
-                img.decoding = "async";
+    currentSlide = index;
 
-                img.onerror = () => {
-                    card.innerHTML = `
-                        <div style="
-                            height:100%;
-                            display:flex;
-                            align-items:center;
-                            justify-content:center;
-                            color:#f2b8df;
-                            font-size:13px;
-                            text-align:center;
-                            padding:15px;
-                        ">
-                            No se pudo cargar esta fotografía.
-                            Revisa el nombre del archivo.
-                        </div>
-                    `;
-                };
+    slides.forEach((slide, i) => {
+        slide.classList.toggle("active", i === currentSlide);
+    });
 
-                card.appendChild(img);
-                gallery.appendChild(card);
-            });
+    updateInterface();
+
+    if (currentSlide === totalSlides - 1) {
+        stopAutoplay();
+        startFireworks();
+    } else {
+        stopFireworks();
+
+        if (autoplayEnabled) {
+            startAutoplay();
+        }
+    }
+}
+
+
+/* ==========================================
+   SIGUIENTE Y ANTERIOR
+========================================== */
+
+function nextSlide() {
+    if (currentSlide < totalSlides - 1) {
+        showSlide(currentSlide + 1);
+    } else {
+        showSlide(0);
+    }
+}
+
+function previousSlide() {
+    showSlide(currentSlide - 1);
+}
+
+nextButton.addEventListener("click", nextSlide);
+prevButton.addEventListener("click", previousSlide);
+
+
+/* ==========================================
+   ACTUALIZAR PROGRESO E INDICADORES
+========================================== */
+
+function updateInterface() {
+    const progress = ((currentSlide + 1) / totalSlides) * 100;
+
+    progressFill.style.width = progress + "%";
+
+    slideCounter.textContent =
+        String(currentSlide + 1).padStart(2, "0") +
+        " / " +
+        String(totalSlides).padStart(2, "0");
+
+    document.querySelectorAll(".dot").forEach((dot, index) => {
+        dot.classList.toggle("active", index === currentSlide);
+    });
+}
+
+
+/* ==========================================
+   CREAR INDICADORES
+========================================== */
+
+function createNavigationDots() {
+    navigationDots.innerHTML = "";
+
+    slides.forEach((slide, index) => {
+        const dot = document.createElement("button");
+
+        dot.className = "dot";
+        dot.setAttribute("aria-label", "Ir a escena " + (index + 1));
+
+        dot.addEventListener("click", () => {
+            showSlide(index);
         });
-    }
 
-    // =====================================
-    // ESTRELLAS DEL FONDO
-    // =====================================
+        navigationDots.appendChild(dot);
+    });
+}
 
-    function createStars() {
-        if (!starsContainer) return;
 
-        starsContainer.innerHTML = "";
+/* ==========================================
+   REPRODUCCIÓN AUTOMÁTICA
+========================================== */
 
-        for (let i = 0; i < 65; i++) {
-            const star = document.createElement("span");
-            star.className = "star";
+function startAutoplay() {
+    stopAutoplay();
 
-            star.style.left = Math.random() * 100 + "%";
-            star.style.top = Math.random() * 100 + "%";
-            star.style.animationDelay = Math.random() * 4 + "s";
-            star.style.animationDuration = (2 + Math.random() * 4) + "s";
+    if (!started || !autoplayEnabled) return;
+    if (currentSlide >= totalSlides - 1) return;
 
-            starsContainer.appendChild(star);
+    autoplayInterval = setInterval(() => {
+        if (currentSlide < totalSlides - 1) {
+            showSlide(currentSlide + 1);
+        } else {
+            stopAutoplay();
         }
+    }, AUTOPLAY_TIME);
+}
+
+function stopAutoplay() {
+    if (autoplayInterval) {
+        clearInterval(autoplayInterval);
+        autoplayInterval = null;
     }
+}
 
-    // =====================================
-    // MÚSICA
-    // =====================================
+function toggleAutoplay() {
+    autoplayEnabled = !autoplayEnabled;
 
-    async function playMusic() {
+    if (autoplayEnabled) {
+        startAutoplay();
+    } else {
+        stopAutoplay();
+    }
+}
+
+
+/* ==========================================
+   REINICIAR PRESENTACIÓN
+========================================== */
+
+restartButton.addEventListener("click", () => {
+    stopFireworks();
+
+    autoplayEnabled = true;
+    showSlide(0);
+    startAutoplay();
+});
+
+
+/* ==========================================
+   MÚSICA DE FONDO
+========================================== */
+
+musicButton.addEventListener("click", async () => {
+    if (musicEnabled) {
+        backgroundMusic.pause();
+        musicEnabled = false;
+        musicButton.classList.add("muted");
+        musicButton.setAttribute("aria-label", "Activar música");
+    } else {
         try {
             await backgroundMusic.play();
-            musicPlaying = true;
-            updateMusicButton();
+
+            musicEnabled = true;
+            musicButton.classList.remove("muted");
+            musicButton.setAttribute("aria-label", "Pausar música");
         } catch (error) {
-            musicPlaying = false;
-            updateMusicButton();
-            console.warn("No se pudo reproducir la música:", error);
+            console.log("No se pudo reproducir la música:", error);
         }
     }
+});
 
-    function pauseMusic() {
-        backgroundMusic.pause();
-        musicPlaying = false;
-        updateMusicButton();
+
+/* ==========================================
+   FOTOGRAFÍAS
+========================================== */
+
+function distributePhotos() {
+    photoGallery.innerHTML = "";
+
+    const shuffledPhotos = [...photos];
+
+    // Mezclar fotografías
+    for (let i = shuffledPhotos.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [shuffledPhotos[i], shuffledPhotos[j]] =
+            [shuffledPhotos[j], shuffledPhotos[i]];
     }
 
-    function updateMusicButton() {
-        if (!musicButton || !musicLabel) return;
+    shuffledPhotos.forEach((photo, index) => {
+        const card = document.createElement("div");
+        card.className = "photo-card";
 
-        musicButton.innerHTML = musicPlaying
-            ? '♫ <span id="musicLabel">Pausar</span>'
-            : '♫ <span id="musicLabel">Música</span>';
-    }
+        const image = document.createElement("img");
 
-    musicButton.addEventListener("click", async () => {
-        if (musicPlaying) {
-            pauseMusic();
-        } else {
-            await playMusic();
-        }
-    });
+        image.src = photo;
+        image.alt = "Fotografía especial " + (index + 1);
+        image.loading = "lazy";
 
-    // =====================================
-    // NAVEGACIÓN
-    // =====================================
+        image.addEventListener("error", () => {
+            image.remove();
 
-    function updateNavigation() {
-        progressFill.style.width =
-            ((currentSlide + 1) / slides.length) * 100 + "%";
+            const message = document.createElement("div");
+            message.className = "photo-error";
+            message.textContent = "No se pudo cargar esta fotografía.";
 
-        slideCounter.textContent =
-            `${currentSlide + 1} / ${slides.length}`;
-
-        prevButton.disabled = false;
-        nextButton.disabled = false;
-    }
-
-    function stopAutoPlay() {
-        if (autoPlayTimer) {
-            clearInterval(autoPlayTimer);
-            autoPlayTimer = null;
-        }
-    }
-
-    function startAutoPlay() {
-        stopAutoPlay();
-
-        if (!started || currentSlide === slides.length - 1) return;
-
-        autoPlayTimer = setInterval(() => {
-            showSlide(currentSlide + 1);
-        }, AUTO_PLAY_DELAY);
-    }
-
-    function showSlide(index) {
-        if (index < 0 || index >= slides.length) return;
-
-        slides[currentSlide].classList.remove("active");
-        slides[currentSlide].setAttribute("aria-hidden", "true");
-
-        currentSlide = index;
-
-        slides[currentSlide].classList.add("active");
-        slides[currentSlide].setAttribute("aria-hidden", "false");
-
-        updateNavigation();
-
-        if (currentSlide === slides.length - 1) {
-            stopAutoPlay();
-            startFireworks();
-        } else {
-            stopFireworks();
-            startAutoPlay();
-        }
-    }
-
-    function nextSlide() {
-        if (currentSlide < slides.length - 1) {
-            showSlide(currentSlide + 1);
-        } else {
-            showSlide(0);
-        }
-    }
-
-    function previousSlide() {
-        if (currentSlide > 0) {
-            showSlide(currentSlide - 1);
-        }
-    }
-
-    prevButton.addEventListener("click", () => {
-        stopAutoPlay();
-        previousSlide();
-    });
-
-    nextButton.addEventListener("click", () => {
-        stopAutoPlay();
-        nextSlide();
-    });
-
-    // =====================================
-    // COMENZAR LA SORPRESA
-    // =====================================
-
-    startButton.addEventListener("click", async () => {
-        if (started) return;
-
-        started = true;
-
-        startButton.disabled = true;
-        welcomeScreen.classList.add("leaving");
-
-        await playMusic();
-
-        setTimeout(() => {
-            welcomeScreen.classList.add("hidden");
-            presentation.classList.remove("hidden");
-
-            currentSlide = 0;
-            slides.forEach((slide, index) => {
-                slide.classList.toggle("active", index === 0);
-                slide.setAttribute(
-                    "aria-hidden",
-                    index === 0 ? "false" : "true"
-                );
-            });
-
-            updateNavigation();
-            startAutoPlay();
-        }, 750);
-    });
-
-    // =====================================
-    // REINICIAR
-    // =====================================
-
-    restartButton.addEventListener("click", () => {
-        stopAutoPlay();
-        stopFireworks();
-
-        started = false;
-        currentSlide = 0;
-
-        presentation.classList.add("hidden");
-        welcomeScreen.classList.remove("hidden", "leaving");
-
-        slides.forEach((slide, index) => {
-            slide.classList.toggle("active", index === 0);
-            slide.setAttribute(
-                "aria-hidden",
-                index === 0 ? "false" : "true"
-            );
+            card.appendChild(message);
         });
 
-        startButton.disabled = false;
-
-        updateNavigation();
+        card.appendChild(image);
+        photoGallery.appendChild(card);
     });
+}
 
-    // =====================================
-    // FUEGOS ARTIFICIALES
-    // =====================================
 
-    const fireworks = document.getElementById("fireworks");
+/* ==========================================
+   ESTRELLAS DEL FONDO
+========================================== */
 
-    function createFirework() {
-        if (!fireworks) return;
+function createStars() {
+    starsContainer.innerHTML = "";
 
-        const centerX = Math.random() * 100;
-        const centerY = 15 + Math.random() * 65;
-        const particleCount = 18;
+    for (let i = 0; i < 70; i++) {
+        const star = document.createElement("span");
 
-        for (let i = 0; i < particleCount; i++) {
-            const spark = document.createElement("span");
-            spark.className = "spark";
+        star.className = "star";
+        star.style.left = Math.random() * 100 + "%";
+        star.style.top = Math.random() * 100 + "%";
+        star.style.animationDelay = Math.random() * 4 + "s";
+        star.style.animationDuration = (2 + Math.random() * 4) + "s";
 
-            const angle = (Math.PI * 2 * i) / particleCount;
-            const distance = 35 + Math.random() * 65;
+        starsContainer.appendChild(star);
+    }
+}
 
-            spark.style.left = centerX + "%";
-            spark.style.top = centerY + "%";
-            spark.style.setProperty(
-                "--x",
-                Math.cos(angle) * distance + "px"
-            );
-            spark.style.setProperty(
-                "--y",
-                Math.sin(angle) * distance + "px"
-            );
 
-            fireworks.appendChild(spark);
+/* ==========================================
+   PARTÍCULAS FLOTANTES
+========================================== */
 
-            setTimeout(() => spark.remove(), 1600);
-        }
+function createParticles() {
+    const symbols = ["✦", "♡", "✧", "·"];
+
+    setInterval(() => {
+        if (document.hidden || !started) return;
+
+        const particle = document.createElement("span");
+
+        particle.className = "particle";
+        particle.textContent =
+            symbols[Math.floor(Math.random() * symbols.length)];
+
+        particle.style.left = Math.random() * 100 + "%";
+        particle.style.fontSize = (10 + Math.random() * 15) + "px";
+
+        const duration = 7 + Math.random() * 7;
+
+        particle.style.animationDuration = duration + "s";
+
+        particlesContainer.appendChild(particle);
+
+        setTimeout(() => {
+            particle.remove();
+        }, duration * 1000);
+    }, 650);
+}
+
+
+/* ==========================================
+   FUEGOS ARTIFICIALES
+========================================== */
+
+function createFirework() {
+    const firework = document.createElement("span");
+
+    firework.className = "firework";
+    firework.style.left = (10 + Math.random() * 80) + "%";
+    firework.style.top = (15 + Math.random() * 65) + "%";
+
+    fireworksContainer.appendChild(firework);
+
+    setTimeout(() => {
+        firework.remove();
+    }, 1900);
+}
+
+function startFireworks() {
+    stopFireworks();
+
+    for (let i = 0; i < 5; i++) {
+        setTimeout(createFirework, i * 350);
     }
 
-    function startFireworks() {
-        stopFireworks();
-
+    fireworksInterval = setInterval(() => {
         createFirework();
+    }, 850);
+}
 
-        fireworksTimer = setInterval(() => {
-            createFirework();
-        }, 850);
+function stopFireworks() {
+    if (fireworksInterval) {
+        clearInterval(fireworksInterval);
+        fireworksInterval = null;
     }
 
-    function stopFireworks() {
-        if (fireworksTimer) {
-            clearInterval(fireworksTimer);
-            fireworksTimer = null;
-        }
+    fireworksContainer.innerHTML = "";
+}
 
-        if (fireworks) {
-            fireworks.innerHTML = "";
-        }
+
+/* ==========================================
+   TECLADO
+========================================== */
+
+document.addEventListener("keydown", (event) => {
+    if (!started) return;
+
+    if (event.key === "ArrowRight") {
+        nextSlide();
     }
 
-    // =====================================
-    // TECLADO
-    // =====================================
+    if (event.key === "ArrowLeft") {
+        previousSlide();
+    }
 
-    document.addEventListener("keydown", event => {
-        if (!started) return;
+    // Barra espaciadora: pausar o reanudar el carrusel
+    if (event.code === "Space" && event.target.tagName !== "BUTTON") {
+        event.preventDefault();
+        toggleAutoplay();
+    }
+});
 
-        if (event.key === "ArrowRight") {
-            stopAutoPlay();
-            nextSlide();
-        }
 
-        if (event.key === "ArrowLeft") {
-            stopAutoPlay();
-            previousSlide();
-        }
-    });
+/* ==========================================
+   DESLIZAMIENTO EN CELULARES
+========================================== */
 
-    // =====================================
-    // DESLIZAR EN CELULARES
-    // =====================================
+let touchStartX = 0;
+let touchEndX = 0;
 
-    let touchStartX = 0;
-    let touchStartY = 0;
+experience.addEventListener("touchstart", (event) => {
+    touchStartX = event.changedTouches[0].screenX;
+}, { passive: true });
 
-    presentation.addEventListener("touchstart", event => {
-        touchStartX = event.changedTouches[0].screenX;
-        touchStartY = event.changedTouches[0].screenY;
-    }, { passive: true });
+experience.addEventListener("touchend", (event) => {
+    touchEndX = event.changedTouches[0].screenX;
 
-    presentation.addEventListener("touchend", event => {
-        const touchEndX = event.changedTouches[0].screenX;
-        const touchEndY = event.changedTouches[0].screenY;
+    const difference = touchStartX - touchEndX;
 
-        const differenceX = touchEndX - touchStartX;
-        const differenceY = touchEndY - touchStartY;
+    if (Math.abs(difference) < 55) return;
 
-        // Solo reconoce deslizamientos horizontales.
-        if (Math.abs(differenceX) > 60 &&
-            Math.abs(differenceX) > Math.abs(differenceY)) {
+    if (difference > 0) {
+        nextSlide();
+    } else {
+        previousSlide();
+    }
+}, { passive: true });
 
-            stopAutoPlay();
 
-            if (differenceX < 0) {
-                nextSlide();
-            } else {
-                previousSlide();
-            }
-        }
-    }, { passive: true });
+/* ==========================================
+   PAUSAR CUANDO LA PESTAÑA NO ESTÁ VISIBLE
+========================================== */
 
-    // =====================================
-    // INICIALIZACIÓN
-    // =====================================
-
-    distributePhotos();
-    createStars();
-    updateNavigation();
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+        stopAutoplay();
+    } else if (
+        started &&
+        autoplayEnabled &&
+        currentSlide < totalSlides - 1
+    ) {
+        startAutoplay();
+    }
 });
