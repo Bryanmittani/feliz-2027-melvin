@@ -4,322 +4,180 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#170b2b">
-
-    <title>Feliz 2027, Melvin 💜</title>
+    <meta name="theme-color" content="#210b35">
+    <title>Una sorpresa para Melvin | Feliz 2027</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="css/styles.css">
+    <script src="js/script.js" defer></script>
 </head>
-
 <body>
 
-    <!-- FONDO -->
     <div class="stars" id="stars"></div>
-    <div class="fireworks" id="fireworks"></div>
 
-    <!-- MÚSICA -->
-    <audio id="backgroundMusic" loop preload="auto">
-        <source src="assets/musica/fondo.mp3" type="audio/mpeg">
-        Tu navegador no admite audio.
-    </audio>
+    <!-- PANTALLA INICIAL -->
+    <section class="welcome-screen" id="welcomeScreen">
+        <div class="welcome-content">
+            <p class="eyebrow">UNA PEQUEÑA SORPRESA</p>
 
-    <!-- CONTROL DE MÚSICA -->
-    <button
-        type="button"
-        class="music-button"
-        id="musicButton"
-        aria-label="Activar música">
+            <h1>Hay algo especial<br>para ti...</h1>
 
-        <span id="musicIcon">♪</span>
-        <span id="musicText">Activar música</span>
-    </button>
+            <p class="welcome-message">
+                Antes de que termine el año,<br>
+                quisiera entregarte algo.
+            </p>
 
-    <main class="presentation">
+            <!-- Ramo de flores animado -->
+            <div class="bouquet" aria-label="Ramo de flores ilustrado">
+                <div class="flower flower-one">
+                    <span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span>
+                    <i></i>
+                </div>
 
-        <!-- ENCABEZADO -->
-        <div class="top-decoration">
-            <span>✦</span>
-            <span>Una pequeña sorpresa</span>
-            <span>✦</span>
+                <div class="flower flower-two">
+                    <span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span>
+                    <i></i>
+                </div>
+
+                <div class="flower flower-three">
+                    <span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span>
+                    <i></i>
+                </div>
+
+                <div class="flower flower-four">
+                    <span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span>
+                    <i></i>
+                </div>
+
+                <div class="stems"></div>
+                <div class="leaves leaf-one"></div>
+                <div class="leaves leaf-two"></div>
+                <div class="bouquet-wrap"></div>
+                <div class="bouquet-ribbon"></div>
+            </div>
+
+            <p class="flower-caption">Unas flores para alegrar tu día 🌷</p>
+
+            <button class="start-button" id="startButton">
+                <span>Recibir flores</span>
+                <span aria-hidden="true">♡</span>
+            </button>
+
+            <p class="small-note">Hecho con cariño para ti</p>
+        </div>
+    </section>
+
+    <!-- PRESENTACIÓN -->
+    <main class="presentation hidden" id="presentation">
+
+        <div class="top-label">
+            <span>✦</span> UN DETALLE PARA TI <span>✦</span>
         </div>
 
         <!-- ESCENA 1 -->
         <section class="slide active" aria-hidden="false">
-
-            <div class="scene-content">
-
-                <div class="moon">☾</div>
-
-                <p class="eyebrow">
-                    Antes de que termine el año...
-                </p>
-
-                <h1>
-                    Hay algo que<br>
-                    quiero compartirte
-                </h1>
-
-                <p class="description">
-                    A veces, las palabras más sencillas
-                    guardan los sentimientos más bonitos.
-                </p>
-
-                <div class="decorative-heart">♡</div>
-
-                <button
-                    type="button"
-                    class="start-button"
-                    id="startButton">
-
-                    Comenzar la sorpresa <span>→</span>
-                </button>
-
-            </div>
+            <p class="scene-number">01 — Un nuevo comienzo</p>
+            <h2>Antes de que termine el año...</h2>
+            <p class="scene-text">
+                Quería tomarme un momento para compartirte
+                unas palabras y desearte algo bonito.
+            </p>
+            <div class="photo-gallery" data-gallery></div>
         </section>
 
         <!-- ESCENA 2 -->
         <section class="slide" aria-hidden="true">
-
-            <div class="scene-content">
-
-                <p class="eyebrow">
-                    A veces, la vida nos sorprende
-                </p>
-
-                <h2>Las personas llegan sin avisar...</h2>
-
-                <p class="description">
-                    Y sin darnos cuenta, algunas coincidencias
-                    terminan convirtiéndose en momentos especiales.
-                </p>
-
-                <div class="photo-gallery gallery-two">
-
-                    <figure class="photo-card photo-left">
-                        <img src="assets/fotos/foto1.jpg" alt="Fotografía especial 1">
-                        <figcaption>Un momento bonito</figcaption>
-                    </figure>
-
-                    <figure class="photo-card photo-right">
-                        <img src="assets/fotos/foto2.jpg" alt="Fotografía especial 2">
-                        <figcaption>Una linda coincidencia</figcaption>
-                    </figure>
-
-                </div>
-
-                <p class="small-message">
-                    Y algunas coincidencias se agradecen. ♡
-                </p>
-
-            </div>
+            <p class="scene-number">02 — Las coincidencias</p>
+            <h2>Las personas llegan sin avisar</h2>
+            <p class="scene-text">
+                Y algunas coincidencias hacen que los días
+                tengan un toque diferente.
+            </p>
+            <div class="photo-gallery" data-gallery></div>
         </section>
 
         <!-- ESCENA 3 -->
         <section class="slide" aria-hidden="true">
-
-            <div class="scene-content">
-
-                <p class="eyebrow">
-                    Entre tantas casualidades...
-                </p>
-
-                <h2>Me alegra que coincidiéramos</h2>
-
-                <p class="description">
-                    Porque hay personas que, con pequeños detalles,
-                    hacen que ciertos días sean diferentes.
-                </p>
-
-                <div class="photo-gallery gallery-three">
-
-                    <figure class="photo-card photo-top">
-                        <img src="assets/fotos/foto3.jpg" alt="Fotografía especial 3">
-                    </figure>
-
-                    <figure class="photo-card photo-bottom-left">
-                        <img src="assets/fotos/foto4.jpg" alt="Fotografía especial 4">
-                    </figure>
-
-                    <figure class="photo-card photo-bottom-right">
-                        <img src="assets/fotos/foto5.jpg" alt="Fotografía especial 5">
-                    </figure>
-
-                </div>
-
-                <p class="small-message">
-                    Hay recuerdos que merecen una sonrisa. ♡
-                </p>
-
-            </div>
+            <p class="scene-number">03 — Un detalle</p>
+            <h2>Me alegra que coincidiéramos</h2>
+            <p class="scene-text">
+                A veces, conocer a alguien puede convertirse
+                en una de esas pequeñas cosas que alegran el día.
+            </p>
+            <div class="photo-gallery" data-gallery></div>
         </section>
 
         <!-- ESCENA 4 -->
         <section class="slide" aria-hidden="true">
-
-            <div class="scene-content">
-
-                <p class="eyebrow">
-                    Un deseo para ti
-                </p>
-
-                <h2>Que nunca te falten motivos para sonreír</h2>
-
-                <p class="description">
-                    Que tengas días llenos de alegría,
-                    personas que te hagan bien y razones
-                    para seguir soñando.
-                </p>
-
-                <div class="photo-gallery gallery-two">
-
-                    <figure class="photo-card photo-left">
-                        <img src="assets/fotos/foto6.jpg" alt="Fotografía especial 6">
-                    </figure>
-
-                    <figure class="photo-card photo-right">
-                        <img src="assets/fotos/foto7.jpg" alt="Fotografía especial 7">
-                    </figure>
-
-                </div>
-
-                <p class="small-message">
-                    Te deseo cosas bonitas, siempre. ✨
-                </p>
-
-            </div>
+            <p class="scene-number">04 — Buenos deseos</p>
+            <h2>Que nunca te falten motivos para sonreír</h2>
+            <p class="scene-text">
+                Que tengas tranquilidad, momentos felices
+                y personas que sumen cosas bonitas a tu vida.
+            </p>
+            <div class="photo-gallery" data-gallery></div>
         </section>
 
         <!-- ESCENA 5 -->
         <section class="slide" aria-hidden="true">
-
-            <div class="scene-content">
-
-                <p class="eyebrow">
-                    Un nuevo comienzo
-                </p>
-
-                <h2>Que la vida te sorprenda bonito</h2>
-
-                <div class="year">2027</div>
-
-                <p class="description">
-                    Que este nuevo año llegue con oportunidades,
-                    aprendizajes, aventuras y muchos momentos
-                    que valga la pena recordar.
-                </p>
-
-                <div class="photo-gallery gallery-three">
-
-                    <figure class="photo-card photo-top">
-                        <img src="assets/fotos/foto8.jpg" alt="Fotografía especial 8">
-                    </figure>
-
-                    <figure class="photo-card photo-bottom-left">
-                        <img src="assets/fotos/foto9.jpg" alt="Fotografía especial 9">
-                    </figure>
-
-                    <figure class="photo-card photo-bottom-right">
-                        <img src="assets/fotos/foto10.jpg" alt="Fotografía especial 10">
-                    </figure>
-
-                </div>
-
-            </div>
+            <p class="scene-number">05 — Lo que viene</p>
+            <h2>Que la vida te sorprenda bonito</h2>
+            <p class="year">2027</p>
+            <p class="scene-text">
+                Que este nuevo año venga cargado de oportunidades,
+                aprendizajes y sueños cumplidos.
+            </p>
+            <div class="photo-gallery" data-gallery></div>
         </section>
 
         <!-- ESCENA 6 -->
         <section class="slide final-slide" aria-hidden="true">
-
-            <div class="scene-content">
-
-                <p class="eyebrow">
-                    Con mucho cariño...
-                </p>
-
-                <div class="final-sparkle">✧</div>
-
-                <h1>
-                    ¡Feliz Año Nuevo,<br>
-                    Melvin!
-                </h1>
-
-                <div class="photo-gallery gallery-two final-gallery">
-
-                    <figure class="photo-card photo-left">
-                        <img src="assets/fotos/foto11.jpg" alt="Fotografía especial 11">
-                    </figure>
-
-                    <figure class="photo-card photo-right">
-                        <img src="assets/fotos/foto12.jpg" alt="Fotografía especial 12">
-                    </figure>
-
-                </div>
-
-                <p class="final-message">
-                    Espero que este año te regale muchas razones
-                    para ser feliz. Gracias por coincidir y por
-                    formar parte de algunos momentos bonitos.
-                </p>
-
-                <p class="signature">
-                    Que tengas un año increíble. ♡
-                </p>
-
-                <button
-                    type="button"
-                    class="restart-button"
-                    id="restartButton">
-
-                    Volver a ver la sorpresa ↻
-                </button>
-
-            </div>
+            <p class="scene-number">06 — Con cariño</p>
+            <div class="final-decoration">✧</div>
+            <h2>¡Feliz Año Nuevo,<br>Melvin!</h2>
+            <p class="scene-text">
+                Que el 2027 te regale muchas razones para ser feliz.
+                Y que nunca te falten flores, sonrisas
+                y momentos que valgan la pena recordar.
+            </p>
+            <p class="final-signature">Con cariño ♡</p>
+            <div class="photo-gallery" data-gallery></div>
+            <div class="fireworks" id="fireworks"></div>
         </section>
 
-        <!-- NAVEGACIÓN -->
+        <!-- CONTROLES -->
         <div class="navigation">
+            <button id="prevButton" class="nav-button" aria-label="Escena anterior">‹</button>
 
-            <button
-                type="button"
-                id="prevButton"
-                aria-label="Escena anterior">
-                ←
-            </button>
-
-            <div class="progress-info">
-
-                <div class="progress-bar">
-                    <div
-                        class="progress-fill"
-                        id="progressFill">
-                    </div>
+            <div class="progress-area">
+                <div class="progress-track">
+                    <div class="progress-fill" id="progressFill"></div>
                 </div>
-
-                <span id="sceneCounter">01 / 06</span>
-
+                <span id="slideCounter">1 / 6</span>
             </div>
 
-            <button
-                type="button"
-                id="nextButton"
-                aria-label="Siguiente escena">
-                →
-            </button>
-
+            <button id="nextButton" class="nav-button" aria-label="Siguiente escena">›</button>
         </div>
 
-        <div class="bottom-note">
-            Hecho con cariño <span>♡</span> para recibir el 2027
-        </div>
+        <button class="music-button" id="musicButton" aria-label="Activar o pausar música">
+            ♫ <span id="musicLabel">Música</span>
+        </button>
 
+        <button class="restart-button" id="restartButton">
+            Volver al inicio ↺
+        </button>
     </main>
 
-    <script src="js/script.js"></script>
+    <audio id="backgroundMusic" loop preload="auto">
+        <source src="assets/musica/fondo.mp3" type="audio/mpeg">
+    </audio>
 
 </body>
 </html>
